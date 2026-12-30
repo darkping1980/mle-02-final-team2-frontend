@@ -15,19 +15,11 @@ supabase.auth.onAuthStateChange((event, session) => {
 })
 
 export function useAuth() {
-  const loginWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    })
-    if (error) console.error('로그인 오류:', error.message)
-  }
-
   const logout = async () => {
     const { error } = await supabase.auth.signOut()
     if (error) console.error('로그아웃 오류:', error.message)
     else currentUser.value = null
   }
 
-  return { currentUser, loginWithGoogle, logout }
+  return { currentUser, logout }
 }
