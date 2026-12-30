@@ -1,0 +1,164 @@
+import { supabase } from '@/supabase'
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
+
+/**
+ * [1. 순수 공통 엔진 (Core Fetch Engine)]
+ */
+async function baseFetch(endpoint, options = {}) {
+  // ==========================================
+  // 1. 요청 옵션 분리하기 (구조 분해 할당)
+  // ==========================================
+  // 사용자가 넘긴 옵션 중에서 우리가 '특별히 가공할 것들'만 쏙쏙 빼냅니다.
+  // ...fetchOptions에는 method('GET', 'POST'), body(보낼 데이터) 등 나머지가 담깁니다.
+  const {
+    raw = false, // true면 데이터를 안 까보고 응답 객체 통째로 반환
+    isExternal = false, // true면 우리 서버(BASE_URL) 안 거치고 외부 주소로 바로 쏨
+    headers = {}, // 추가할 커스텀 헤더
+    params, // 주소 뒤에 ?id=1 같이 붙일 파라미터들
+    ...fetchOptions
+  } = options
+
+  // ==========================================
+  // 2. 신뢰할 수 있는 백엔드 요청에만 인증 헤더를 추가한다.
+  const requestHeaders = new Headers(headers)
+  requestHeaders.delete('Authorization')
+  let targetUrl = endpoint
+
+  if (!isExternal) {
+    if (!BASE_URL || typeof endpoint !== 'string' || !endpoint.startsWith('/') || endpoint.startsWith('//')) {
+      throw new Error('유효하지 않은 백엔드 요청입니다.')
+    }
+    const base = new URL(BASE_URL, window.location.origin)
+    const target = new URL(`${BASE_URL}${endpoint}`, window.location.origin)
+    if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || target.origin !== base.origin) {
+      throw new Error('신뢰할 수 없는 백엔드 요청입니다.')
+    }
+    targetUrl = target.href
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session?.access_token) requestHeaders.set('Authorization', `Bearer ${session.access_token}`)
+  }
+
+  // 만약 params(예: { page: 1, search: '안녕' })가 전달되었다면?
+  if (params && typeof params === 'object') {
+    const searchParams = new URLSearchParams()
+
+    // 값이 비어있지 않은(null, undefined, 빈문자열 제외) 것만 골라서 조립합니다.
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        searchParams.append(key, value)
+      }
+    })
+
+    // 조립된 결과("page=1&search=안녕")를 주소 맨 뒤에 합쳐줍니다.
+    const queryString = searchParams.toString()
+    if (queryString) {
+      targetUrl += (targetUrl.includes('?') ? '&' : '?') + queryString
+    }
+  }
+
+  // ==========================================
+  // 4. 진짜 서버로 통신(fetch) 보내기
+  // ==========================================
+  const response = await fetch(targetUrl, {
+    ...fetchOptions, // method, body 등 원래 있던 옵션들
+    headers: requestHeaders,
+    ...(!isExternal ? { redirect: 'error' } : {}),
+  })
+
+  // ==========================================
+  // 5. 결과물 처리 및 에러 잡기
+  // ==========================================
+  // raw 모드면 JSON 변환 안 하고 그냥 응답을 던져줍니다. (파일 다운로드 등에 쓰임)
+  if (raw) return response
+
+  // 상태 코드가 200번대(성공)가 아니라면 에러를 터뜨립니다.
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null)
+    const errorMessage = errorData?.error || errorData?.message || '요청 처리에 실패했습니다.'
+    throw new Error(errorMessage)
+  }
+
+  // 본문이 없는 응답(204 등)은 null, 그 밖에는 JSON 을 그대로 반환합니다.
+  const text = await response.text()
+  return text ? JSON.parse(text) : null
+}
+
+/**
+ * [2. 요청 가공 헬퍼 (Request Transformer)]
+ */
+function prepareOptions(body, options = {}) {
+  const headers = { ...options.headers }
+
+  // A. FormData 전송인 경우
+  if (body instanceof FormData) {
+    delete headers['Content-Type']
+    delete headers['content-type']
+    return { ...options, headers, body }
+  }
+
+  // B. 일반 JSON 전송인 경우
+  if (
+    headers['Content-Type']?.includes('multipart/form-data') ||
+    headers['content-type']?.includes('multipart/form-data')
+  ) {
+    delete headers['Content-Type']
+    delete headers['content-type']
+  }
+
+  headers['Content-Type'] = headers['Content-Type'] || 'application/json'
+
+  return {
+    ...options,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  }
+}
+
+// [3. 외부 공개용 requestClient 객체]
+const requestClient = {
+  get: (endpoint, options = {}) => baseFetch(endpoint, { ...options, method: 'GET' }),
+
+  post: (endpoint, body, options = {}) =>
+    baseFetch(endpoint, { ...prepareOptions(body, options), method: 'POST' }),
+
+  put: (endpoint, body, options = {}) =>
+    baseFetch(endpoint, { ...prepareOptions(body, options), method: 'PUT' }),
+
+  delete: (endpoint, options = {}) => baseFetch(endpoint, { ...options, method: 'DELETE' }),
+
+  raw: {
+    get: (endpoint, options = {}) => baseFetch(endpoint, { ...options, raw: true, method: 'GET' }),
+
+    post: (endpoint, body, options = {}) =>
+      baseFetch(endpoint, { ...prepareOptions(body, options), raw: true, method: 'POST' }),
+
+    put: (endpoint, body, options = {}) =>
+      baseFetch(endpoint, { ...prepareOptions(body, options), raw: true, method: 'PUT' }),
+
+    delete: (endpoint, options = {}) =>
+      baseFetch(endpoint, { ...options, raw: true, method: 'DELETE' }),
+  },
+
+  external: {
+    get: (url, options = {}) => baseFetch(url, { ...options, isExternal: true, method: 'GET' }),
+
+    post: (url, body, options = {}) =>
+      baseFetch(url, { ...prepareOptions(body, options), isExternal: true, method: 'POST' }),
+
+    raw: {
+      get: (url, options = {}) =>
+        baseFetch(url, { ...options, isExternal: true, raw: true, method: 'GET' }),
+
+      post: (url, body, options = {}) =>
+        baseFetch(url, {
+          ...prepareOptions(body, options),
+          isExternal: true,
+          raw: true,
+          method: 'POST',
+        }),
+    },
+  },
+}
+
+export default requestClient

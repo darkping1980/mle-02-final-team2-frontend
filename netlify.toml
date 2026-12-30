@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# SPA: 새로 고침해도 404 가 나지 않게 모든 경로를 index.html 로 보낸다.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
