@@ -13,5 +13,17 @@ npm test
 npm run build
 ```
 
-- 환경 변수: `.env.example` 을 `.env` 로 복사해 채운다. 비어 있어도 첫 화면은 뜨고 로그인 버튼만 비활성화된다.
+- 환경 변수: `.env.example` 을 `.env.local` 로 복사해 채운다. 비어 있어도 첫 화면은 뜨고 로그인 버튼만 비활성화된다.
 - 주석 규칙: [docs/COMMENT_GUIDE.md](docs/COMMENT_GUIDE.md)
+
+### 구글 로그인 설정
+
+| 키 | 값 |
+|---|---|
+| `VITE_SUPABASE_URL` | `https://jtfbuvzfmeekjbzsahqu.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Supabase > Project Settings > API Keys 의 publishable(anon) 키. secret, service_role 키는 넣지 않는다. |
+| `VITE_API_BASE_URL` | `http://localhost:8080` |
+
+- 값을 바꾸면 `npm run dev` 를 다시 시작한다.
+- 동의 화면이 테스트 상태이므로, 로그인할 구글 계정을 Google Cloud 의 테스트 사용자에 등록해야 한다.
+- 개발 서버가 5173 이 아닌 포트로 뜨면 로그인과 백엔드 호출(CORS)이 동작하지 않는다.

@@ -16,10 +16,12 @@ const { currentUser, loginWithGoogle, logout } = useAuth()
       v-else
       type="button"
       :disabled="!isSupabaseConfigured"
-      :title="isSupabaseConfigured ? '' : '.env 에 Supabase 값을 설정하면 사용할 수 있습니다.'"
+      :title="
+        isSupabaseConfigured ? '' : '.env.local 에 Supabase 값을 설정하면 사용할 수 있습니다.'
+      "
       @click="loginWithGoogle"
     >
-      구글로 시작하기
+      Google로 로그인
     </button>
   </header>
 </template>
