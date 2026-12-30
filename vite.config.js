@@ -22,6 +22,10 @@ export default defineConfig({
       exclude: [/node_modules/, /src[\\/]router[\\/]index\.js$/],
     }),
   ],
+  // localhost(http)에서 Google 로그인 버튼이 출처를 확인할 수 있게 한다. 개발 서버에만 적용된다.
+  server: {
+    headers: { 'Referrer-Policy': 'no-referrer-when-downgrade' },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

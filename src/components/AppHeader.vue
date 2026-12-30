@@ -1,8 +1,8 @@
 <script setup>
+import GoogleLoginButton from '@/components/GoogleLoginButton.vue'
 import { useAuth } from '@/composables/useAuth'
-import { isSupabaseConfigured } from '@/supabase'
 
-const { currentUser, loginWithGoogle, logout } = useAuth()
+const { currentUser, logout } = useAuth()
 </script>
 
 <template>
@@ -12,17 +12,7 @@ const { currentUser, loginWithGoogle, logout } = useAuth()
       <span>{{ currentUser.user_metadata?.full_name || currentUser.email }}</span>
       <button type="button" @click="logout">로그아웃</button>
     </div>
-    <button
-      v-else
-      type="button"
-      :disabled="!isSupabaseConfigured"
-      :title="
-        isSupabaseConfigured ? '' : '.env.local 에 Supabase 값을 설정하면 사용할 수 있습니다.'
-      "
-      @click="loginWithGoogle"
-    >
-      Google로 로그인
-    </button>
+    <GoogleLoginButton v-else />
   </header>
 </template>
 
@@ -55,10 +45,5 @@ button {
   border-radius: 4px;
   background: #fff;
   cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 </style>
