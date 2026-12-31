@@ -1,9 +1,12 @@
 <script setup>
 import { onMounted } from 'vue'
 import AskPanel from '@/components/AskPanel.vue'
+import { isApproved } from '@/auth/member'
+import { useAuth } from '@/composables/useAuth'
 import { useAppStore } from '@/stores/app'
 
 const app = useAppStore()
+const { currentUser } = useAuth()
 onMounted(() => app.checkBackend())
 </script>
 
@@ -12,7 +15,9 @@ onMounted(() => app.checkBackend())
     <h1>MLE 2기 최종 프로젝트 2팀</h1>
     <p>공통 뼈대가 준비됐습니다. 주제가 정해지면 화면을 추가합니다.</p>
     <p class="status">백엔드 상태: <strong>{{ app.backendStatus }}</strong></p>
-    <AskPanel />
+    <!-- 승인된 회원만 질문할 수 있다. 로그아웃하면 대화도 함께 지워진다. -->
+    <AskPanel v-if="isApproved(currentUser)" />
+    <p v-else class="ask-locked">로그인하고 관리자 승인을 받으면 질문할 수 있습니다.</p>
   </section>
 </template>
 
