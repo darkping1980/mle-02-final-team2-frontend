@@ -20,11 +20,10 @@ npm run build
 
 | 키 | 값 |
 |---|---|
-| `VITE_SUPABASE_URL` | `https://jtfbuvzfmeekjbzsahqu.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Supabase > Project Settings > API Keys 의 publishable(anon) 키. secret, service_role 키는 넣지 않는다. |
-| `VITE_GOOGLE_CLIENT_ID` | `876140028066-aosrp38uhr78qfgr9onn9rva4tm5capi.apps.googleusercontent.com` (공개 값). 보안 비밀은 넣지 않는다. |
+| `VITE_GOOGLE_CLIENT_ID` | `876140028066-aosrp38uhr78qfgr9onn9rva4tm5capi.apps.googleusercontent.com` (공개 값). 백엔드의 `app.google.client-id` 와 같아야 한다. 보안 비밀은 넣지 않는다. |
 | `VITE_API_BASE_URL` | `http://localhost:8080` |
 
 - 값을 바꾸면 `npm run dev` 를 다시 시작한다.
-- 로그인은 Google Identity Services 버튼에서 ID 토큰을 받아 Supabase 에 넘기는 방식이다. 로그인할 주소는 Google Cloud 의 승인된 JavaScript 원본에 있어야 한다.
+- 로그인은 Google Identity Services 버튼에서 ID 토큰을 받아 백엔드 `POST /api/auth/google` 에 보내고, 백엔드가 발급한 토큰을 `sessionStorage` 에 보관하는 방식이다. 로그인할 주소는 Google Cloud 의 승인된 JavaScript 원본에 있어야 한다.
+- 토큰은 1시간 뒤 만료된다. 만료되거나 탭을 닫으면 다시 로그인한다.
 - 개발 서버가 5173 이 아닌 포트로 뜨면 로그인과 백엔드 호출(CORS)이 동작하지 않는다.
