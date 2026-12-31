@@ -2,7 +2,8 @@
   <div class="app-wrapper">
     <AppHeader />
     <main class="content">
-      <router-view />
+      <ApprovalNotice v-if="isBlocked(currentUser)" />
+      <router-view v-else />
     </main>
     <AppFooter />
   </div>
@@ -11,6 +12,15 @@
 <script setup>
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
+import ApprovalNotice from './components/ApprovalNotice.vue'
+import { onMounted } from 'vue'
+import { useAuth } from './composables/useAuth'
+import { isBlocked } from './auth/member'
+
+const { currentUser, refreshMember } = useAuth()
+
+// 새로 고침했을 때 그사이 바뀐 승인 상태를 반영한다. 실패하면 저장된 값을 그대로 쓴다.
+onMounted(() => refreshMember().catch(() => {}))
 </script>
 
 <style scoped>

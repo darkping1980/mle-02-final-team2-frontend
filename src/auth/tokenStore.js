@@ -28,6 +28,14 @@ export function saveSession({ accessToken, expiresIn, member }) {
   notify()
 }
 
+/** 로그인 회원 정보만 바꾼다. 요청하는 동안 로그인이 바뀌었으면 무시한다. */
+export function updateMember(accessToken, member) {
+  const session = getSession()
+  if (session?.accessToken !== accessToken) return
+  storage.setItem(KEY, JSON.stringify({ ...session, member }))
+  notify()
+}
+
 export function clearSession() {
   storage?.removeItem(KEY)
   notify()
