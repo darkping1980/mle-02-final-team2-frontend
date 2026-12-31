@@ -1,27 +1,26 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { loadGoogleIdentity } from '@/auth/googleIdentity'
-import { createNonce } from '@/auth/nonce'
-import { supabase, isSupabaseConfigured } from '@/supabase'
+import { useAuth } from '@/composables/useAuth'
 
 // 클라이언트 ID 는 공개 값이다. 보안 비밀(client secret)은 프론트에 두지 않는다.
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
-const isConfigured = Boolean(isSupabaseConfigured && clientId)
+const isConfigured = Boolean(clientId && import.meta.env.VITE_API_BASE_URL)
+const { login } = useAuth()
 
 const container = ref(null)
 const errorMessage = ref('')
 let unmounted = false
 
-// 로그인 시도마다 새 nonce 로 초기화하고 Google 버튼을 그린다.
+// Google 버튼을 그린다.
 async function renderButton() {
   try {
-    const [google, nonce] = await Promise.all([loadGoogleIdentity(), createNonce()])
+    const google = await loadGoogleIdentity()
     if (unmounted) return
     google.initialize({
       client_id: clientId,
-      nonce: nonce.hashed,
       use_fedcm_for_button: true,
-      callback: ({ credential }) => signIn(credential, nonce.raw),
+      callback: ({ credential }) => signIn(credential),
     })
     container.value.replaceChildren()
     google.renderButton(container.value, { type: 'standard', text: 'signin_with', locale: 'ko' })
@@ -31,13 +30,14 @@ async function renderButton() {
   }
 }
 
-async function signIn(token, nonce) {
+async function signIn(idToken) {
   errorMessage.value = ''
-  const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce })
-  if (!error) return // 화면 갱신은 useAuth 의 onAuthStateChange 가 처리한다.
-  console.error('로그인 오류:', error.message)
-  errorMessage.value = '로그인하지 못했습니다. 다시 시도해 주세요.'
-  await renderButton()
+  try {
+    await login(idToken) // 화면 갱신은 useAuth 의 currentUser 가 처리한다.
+  } catch (error) {
+    console.error('로그인 오류:', error.message)
+    errorMessage.value = '로그인하지 못했습니다. 다시 시도해 주세요.'
+  }
 }
 
 onMounted(() => {
@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
       v-else
       type="button"
       disabled
-      title=".env.local 에 Supabase 값과 Google 클라이언트 ID 를 설정하면 사용할 수 있습니다."
+      title=".env.local 에 백엔드 주소와 Google 클라이언트 ID 를 설정하면 사용할 수 있습니다."
     >
       Google로 로그인
     </button>

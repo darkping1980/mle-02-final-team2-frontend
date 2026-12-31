@@ -9,7 +9,7 @@ const { currentUser, logout } = useAuth()
   <header class="header">
     <router-link to="/main" class="logo">MLE 2기 2팀</router-link>
     <div v-if="currentUser" class="user">
-      <span>{{ currentUser.user_metadata?.full_name || currentUser.email }}</span>
+      <span>{{ currentUser.mbrNm || currentUser.eml }}</span>
       <button type="button" @click="logout">로그아웃</button>
     </div>
     <GoogleLoginButton v-else />

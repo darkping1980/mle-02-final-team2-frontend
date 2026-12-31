@@ -1,4 +1,4 @@
-import { supabase } from '@/supabase'
+import { clearSession, getSession } from '@/auth/tokenStore'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
@@ -35,7 +35,7 @@ async function baseFetch(endpoint, options = {}) {
       throw new Error('신뢰할 수 없는 백엔드 요청입니다.')
     }
     targetUrl = target.href
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = getSession()
     if (session?.access_token) requestHeaders.set('Authorization', `Bearer ${session.access_token}`)
   }
 
@@ -69,6 +69,9 @@ async function baseFetch(endpoint, options = {}) {
   // ==========================================
   // 5. 결과물 처리 및 에러 잡기
   // ==========================================
+  // 백엔드가 토큰을 거부했으면(만료 등) 저장된 로그인 정보를 버린다.
+  if (!isExternal && response.status === 401 && requestHeaders.has('Authorization')) clearSession()
+
   // raw 모드면 JSON 변환 안 하고 그냥 응답을 던져줍니다. (파일 다운로드 등에 쓰임)
   if (raw) return response
 

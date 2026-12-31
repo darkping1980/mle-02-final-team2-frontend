@@ -1,25 +1,26 @@
 import { ref } from 'vue'
-import { supabase } from '@/supabase'
+import requestClient from '@/composables/requestClient'
+import { clearSession, onSessionChange, saveSession } from '@/auth/tokenStore'
 
-// 앱 전역에서 로그인 사용자 상태를 공유한다.
+// 앱 전역에서 로그인 회원 상태를 공유한다.
 const currentUser = ref(null)
 
-// 앱을 시작할 때 저장된 세션을 불러온다.
-supabase.auth.getSession().then(({ data }) => {
-  currentUser.value = data.session?.user ?? null
-})
-
-// 로그인·로그아웃·세션 만료를 실시간으로 반영한다.
-supabase.auth.onAuthStateChange((event, session) => {
-  currentUser.value = session?.user ?? null
+onSessionChange((session) => {
+  currentUser.value = session?.member ?? null
 })
 
 export function useAuth() {
-  const logout = async () => {
-    const { error } = await supabase.auth.signOut()
-    if (error) console.error('로그아웃 오류:', error.message)
-    else currentUser.value = null
+  // Google ID 토큰을 백엔드에 보내 자체 토큰을 받는다. 실패하면 예외를 던진다.
+  const login = async (idToken) => {
+    clearSession()
+    saveSession(await requestClient.post('/api/auth/google', { idToken }))
   }
 
-  return { currentUser, logout }
+  const logout = () => {
+    // 다음 방문 때 Google 이 같은 계정을 자동 선택하지 않게 한다.
+    window.google?.accounts?.id?.disableAutoSelect()
+    clearSession()
+  }
+
+  return { currentUser, login, logout }
 }
