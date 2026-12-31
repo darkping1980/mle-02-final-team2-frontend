@@ -7,6 +7,10 @@ export function isBlocked(member) {
   return member?.aprvStatusCd === 'PENDING' || member?.aprvStatusCd === 'REJECTED'
 }
 
+export function isApproved(member) {
+  return member?.aprvStatusCd === 'APPROVED'
+}
+
 export function isAdmin(member) {
   return member?.roleCd === 'ADMIN' && member.aprvStatusCd === 'APPROVED'
 }
