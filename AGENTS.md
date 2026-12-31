@@ -78,7 +78,7 @@ MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아�
 | DESCRIPTION | DESC | IDENTIFIER | ID |
 | SEQUENCE | SEQ | | |
 
-이 프로젝트에서 새로 쓴 약어: MEMBER=`MBR`, LOGIN=`LGN`, EMAIL=`EML`, SUBJECT=`SUB`
+이 프로젝트에서 새로 쓴 약어: MEMBER=`MBR`, LOGIN=`LGN`, EMAIL=`EML`, SUBJECT=`SUB`, APPROVAL=`APRV`
 
 ## 주석 가이드
 
@@ -105,6 +105,7 @@ MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아�
 
 - 구글 로그인(백엔드 방식) 전환을 운영에 배포했고, 운영에서 로그인·로그아웃을 확인했다. 위 인증 구조가 현재 구조다.
 - Cloudflare Pages 의 `VITE_SUPABASE_*` 변수를 삭제하고 다시 배포했다. 빌드 변수는 `NODE_VERSION`, `VITE_API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID` 다.
+- 회원 승인 화면(대기 안내, `/admin/members`)은 PR 단계다. 백엔드의 DDL 실행과 배포가 끝난 뒤 병합한다.
 - 배포용 포크의 동기화는 예약 시간보다 몇 시간 늦을 수 있다. 바로 반영하려면 담당자가 `sync-upstream` 워크플로를 수동 실행한다.
 
 ### 다음 할 일

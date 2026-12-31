@@ -1,6 +1,7 @@
 <script setup>
 import GoogleLoginButton from '@/components/GoogleLoginButton.vue'
 import { useAuth } from '@/composables/useAuth'
+import { isAdmin } from '@/auth/member'
 
 const { currentUser, logout } = useAuth()
 </script>
@@ -9,6 +10,7 @@ const { currentUser, logout } = useAuth()
   <header class="header">
     <router-link to="/main" class="logo">MLE 2기 2팀</router-link>
     <div v-if="currentUser" class="user">
+      <router-link v-if="isAdmin(currentUser)" to="/admin/members">회원 관리</router-link>
       <span>{{ currentUser.mbrNm || currentUser.eml }}</span>
       <button type="button" @click="logout">로그아웃</button>
     </div>
