@@ -36,6 +36,12 @@ export function updateMember(accessToken, member) {
   notify()
 }
 
+/** 백엔드 요청에 붙일 Authorization 값. 로그인하지 않았으면 null. */
+export function authorizationHeader() {
+  const session = getSession()
+  return session ? `Bearer ${session.accessToken}` : null
+}
+
 export function clearSession() {
   storage?.removeItem(KEY)
   notify()

@@ -1,4 +1,4 @@
-import { clearSession, getSession } from '@/auth/tokenStore'
+import { authorizationHeader, clearSession } from '@/auth/tokenStore'
 import { toApiError, unwrapData } from './apiEnvelope'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
@@ -36,8 +36,8 @@ async function baseFetch(endpoint, options = {}) {
       throw new Error('신뢰할 수 없는 백엔드 요청입니다.')
     }
     targetUrl = target.href
-    const session = getSession()
-    if (session?.access_token) requestHeaders.set('Authorization', `Bearer ${session.access_token}`)
+    const authorization = authorizationHeader()
+    if (authorization) requestHeaders.set('Authorization', authorization)
   }
 
   // 만약 params(예: { page: 1, search: '안녕' })가 전달되었다면?

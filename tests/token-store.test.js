@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clearSession, getSession, onSessionChange, saveSession, useStorage } from '../src/auth/tokenStore.js'
+import { authorizationHeader, clearSession, getSession, onSessionChange, saveSession, useStorage } from '../src/auth/tokenStore.js'
 
 const items = new Map()
 useStorage({
@@ -29,4 +29,12 @@ test('listeners are told about login, logout and expiry', async () => {
 test('a broken stored value counts as logged out', () => {
   items.set('team2.auth', '{')
   assert.equal(getSession(), null)
+})
+
+test('the request header carries the saved token', () => {
+  clearSession()
+  assert.equal(authorizationHeader(), null)
+  saveSession({ accessToken: 'abc', expiresIn: 60, member: {} })
+  assert.equal(authorizationHeader(), 'Bearer abc')
+  clearSession()
 })
