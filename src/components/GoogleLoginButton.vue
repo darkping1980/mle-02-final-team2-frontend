@@ -10,6 +10,7 @@ const { login } = useAuth()
 
 const container = ref(null)
 const errorMessage = ref('')
+const pending = ref(false) // 구글 인증 뒤 백엔드 응답을 기다리는 중
 let unmounted = false
 
 // Google 버튼을 그린다.
@@ -31,12 +32,16 @@ async function renderButton() {
 }
 
 async function signIn(idToken) {
+  if (pending.value) return
   errorMessage.value = ''
+  pending.value = true
   try {
     await login(idToken) // 화면 갱신은 useAuth 의 currentUser 가 처리한다.
   } catch (error) {
     console.error('로그인 오류:', error.message)
     errorMessage.value = '로그인하지 못했습니다. 다시 시도해 주세요.'
+  } finally {
+    pending.value = false
   }
 }
 
@@ -52,7 +57,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="google-login">
     <span v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</span>
-    <div v-if="isConfigured" ref="container" class="button-slot"></div>
+    <span v-if="pending" class="pending" role="status">로그인 중…</span>
+    <!-- 그려 둔 Google 버튼을 버리지 않도록 숨기기만 한다. -->
+    <div v-if="isConfigured" v-show="!pending" ref="container" class="button-slot"></div>
     <button
       v-else
       type="button"
@@ -74,6 +81,13 @@ onBeforeUnmount(() => {
 /* 버튼을 불러오는 동안 헤더 높이가 흔들리지 않게 자리를 잡아 둔다. */
 .button-slot {
   min-height: 40px;
+}
+
+.pending {
+  min-height: 40px;
+  line-height: 40px;
+  color: #475569;
+  font-size: 0.9rem;
 }
 
 .error {
