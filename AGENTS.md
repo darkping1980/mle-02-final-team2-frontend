@@ -103,6 +103,7 @@ MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아�
 
 ### 현재 상태 (2026-12-31)
 
+- 메인 화면에 질문창(`src/components/AskPanel.vue`)을 추가했다. 답변 API 는 아직 없어 안내 문구만 표시한다.
 - 구글 로그인(백엔드 방식) 전환을 운영에 배포했고, 운영에서 로그인·로그아웃을 확인했다. 위 인증 구조가 현재 구조다.
 - Cloudflare Pages 의 `VITE_SUPABASE_*` 변수를 삭제하고 다시 배포했다. 빌드 변수는 `NODE_VERSION`, `VITE_API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID` 다.
 - 배포용 포크의 동기화는 예약 시간보다 몇 시간 늦을 수 있다. 바로 반영하려면 담당자가 `sync-upstream` 워크플로를 수동 실행한다.
