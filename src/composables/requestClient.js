@@ -1,4 +1,5 @@
 import { clearSession, getSession } from '@/auth/tokenStore'
+import { toApiError, unwrapData } from './apiEnvelope'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
@@ -77,14 +78,14 @@ async function baseFetch(endpoint, options = {}) {
 
   // 상태 코드가 200번대(성공)가 아니라면 에러를 터뜨립니다.
   if (!response.ok) {
-    const errorData = await response.json().catch(() => null)
-    const errorMessage = errorData?.error || errorData?.message || '요청 처리에 실패했습니다.'
-    throw new Error(errorMessage)
+    throw toApiError(await response.json().catch(() => null))
   }
 
-  // 본문이 없는 응답(204 등)은 null, 그 밖에는 JSON 을 그대로 반환합니다.
+  // 본문이 없는 응답(204 등)은 null. 우리 백엔드의 공통 응답 틀은 data 만 꺼내고, 외부 응답은 그대로 반환합니다.
   const text = await response.text()
-  return text ? JSON.parse(text) : null
+  if (!text) return null
+  const body = JSON.parse(text)
+  return isExternal ? body : unwrapData(body)
 }
 
 /**
