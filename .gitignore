@@ -49,9 +49,6 @@ __screenshots__/
 # Vite
 *.timestamp-*-*.mjs
 
-# Local Netlify folder
-.netlify
-
 # Local credentials
 *.pem
 *.key
