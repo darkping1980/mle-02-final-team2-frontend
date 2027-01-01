@@ -130,7 +130,6 @@ function prepareOptions(body, options = {}) {
 
 // [3. 외부 공개용 requestClient 객체]
 // get·post·put·delete 는 우리 백엔드용, external 은 외부 주소용이다.
-// [3. 외부 공개용 requestClient 객체]
 const requestClient = {
   get: (endpoint, options = {}) => baseFetch(endpoint, { ...options, method: 'GET' }),
 
