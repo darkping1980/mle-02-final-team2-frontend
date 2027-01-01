@@ -118,19 +118,19 @@ function onAsk(question) {
   </section>
 </template>
 
-<style scoped src="../trade/choice.css"></style>
+<style scoped src="@/assets/styles/choice.css"></style>
 
 <style scoped>
 .photo {
   margin: 12px 0;
   padding: 0 12px 10px;
-  border: 1px dashed #cbd5e1;
-  border-radius: 12px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-3);
 }
 
 /* 파일을 끌어온 동안 */
 .dragging {
-  border-color: #4338ca;
+  border-color: var(--color-primary);
   background: #eef2ff;
 }
 
@@ -138,7 +138,7 @@ function onAsk(question) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 8px;
+  column-gap: var(--space-2);
 }
 
 /* 파일 입력은 숨기고 이름표를 버튼처럼 쓴다. 키보드 초점은 남긴다. */
@@ -155,19 +155,19 @@ label input {
 }
 
 label:focus-within {
-  outline: 2px solid #4338ca;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 .off {
-  border-color: #e2e8f0;
-  color: #64748b;
+  border-color: var(--color-line);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 
 .tip {
   margin: 8px 0 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   line-height: 1.6;
 }
@@ -175,7 +175,7 @@ label:focus-within {
 .previews {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-3);
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
@@ -185,7 +185,7 @@ label:focus-within {
 .frame {
   width: 150px;
   height: 150px;
-  border-radius: 8px;
+  border-radius: var(--radius-2);
   background: #f1f5f9;
 }
 
@@ -197,7 +197,7 @@ img {
 
 .error {
   margin: 8px 0 0;
-  color: #b91c1c;
+  color: var(--color-error);
   font-size: 0.9rem;
 }
 </style>

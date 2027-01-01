@@ -31,7 +31,7 @@ async function check() {
       <h1>승인 대기 중입니다</h1>
       <p>관리자가 승인하면 서비스를 이용할 수 있습니다.</p>
     </template>
-    <button type="button" :disabled="checking" @click="check">상태 다시 확인</button>
+    <button type="button" class="btn" :disabled="checking" @click="check">상태 다시 확인</button>
     <p v-if="failed" role="alert">{{ failed }}</p>
   </section>
 </template>
@@ -44,10 +44,5 @@ async function check() {
 
 button {
   margin-top: 16px;
-  padding: 8px 16px;
-  border: 1px solid #dadce0;
-  border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
 }
 </style>

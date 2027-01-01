@@ -51,7 +51,7 @@ function onEdit(field, event) {
   </div>
 </template>
 
-<style scoped src="../trade/choice.css"></style>
+<style scoped src="@/assets/styles/choice.css"></style>
 
 <style scoped>
 .review {
@@ -70,7 +70,7 @@ label {
 }
 
 em {
-  color: #92400e;
+  color: var(--color-warning);
   font-style: normal;
 }
 
@@ -79,15 +79,15 @@ textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 8px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
   color: inherit;
   font: inherit;
   resize: vertical;
 }
 
 .missing {
-  color: #92400e;
+  color: var(--color-warning);
   font-size: 0.9rem;
 }
 </style>

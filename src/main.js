@@ -3,7 +3,10 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router from './router'
-import './assets/main.css'
+import './assets/styles/tokens.css'
+import './assets/styles/base.css'
+import './assets/styles/button.css'
+import './assets/styles/utility.css'
 
 // 앱 시작점. Pinia 와 라우터를 붙인다.
 const app = createApp(App)

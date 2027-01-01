@@ -151,11 +151,11 @@ button {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #475569;
+  color: var(--color-text-sub);
 }
 
 .reset:hover {
-  background: #e0e7ff;
+  background: var(--color-primary-soft);
 }
 
 /* 대화 목록: 트리와 표가 좁은 상자에 갇히지 않게 페이지 전체가 스크롤한다 */
@@ -185,44 +185,44 @@ button {
   max-width: 85%;
   margin-left: auto !important;
   padding: 10px 14px;
-  border-radius: 12px;
-  background: #e0e7ff;
+  border-radius: var(--radius-3);
+  background: var(--color-primary-soft);
 }
 
 .error {
   margin-top: 12px !important;
-  color: #b91c1c;
+  color: var(--color-error);
 }
 
 .disclaimer {
   margin: 0 0 16px;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   line-height: 1.6;
 }
 
 .sources {
   margin: 12px 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
 .voice-tip {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
 /* 입력창 */
 .composer {
   padding: 14px 14px 12px 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
   background: #fff;
 }
 
 .composer:focus-within {
-  border-color: #4338ca;
+  border-color: var(--color-primary);
   outline: 2px solid #c7d2fe;
 }
 
@@ -240,7 +240,7 @@ textarea {
 }
 
 textarea::placeholder {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .composer-foot {
@@ -248,7 +248,7 @@ textarea::placeholder {
   align-items: center;
   gap: 14px;
   margin-top: 8px;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
@@ -260,35 +260,26 @@ textarea::placeholder {
 .send {
   padding: 9px 16px;
   border: 0;
-  border-radius: 8px;
-  background: #4338ca;
+  border-radius: var(--radius-2);
+  background: var(--color-primary);
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 .send:hover:not(:disabled) {
-  background: #3730a3;
+  background: var(--color-primary-dark);
 }
 
 .send:disabled {
-  background: #e2e8f0;
-  color: #64748b;
+  background: var(--color-line);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 
 button:focus-visible {
-  outline: 2px solid #4338ca;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* 모바일: 줄 바꿈 안내는 숨긴다 */

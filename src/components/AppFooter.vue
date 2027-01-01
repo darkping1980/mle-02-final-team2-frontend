@@ -9,6 +9,6 @@
   text-align: center;
   font-size: 0.8rem;
   color: #94a3b8;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-line);
 }
 </style>

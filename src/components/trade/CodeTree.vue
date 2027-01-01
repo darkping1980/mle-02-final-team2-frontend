@@ -101,8 +101,8 @@ function select(itemId, pick) {
 .code-tree {
   margin-top: 12px;
   padding: 14px 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
   background: #fff;
 }
 
@@ -116,19 +116,19 @@ function select(itemId, pick) {
 
 .guide,
 .empty {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
 .hint {
-  color: #92400e;
+  color: var(--color-warning);
   font-size: 0.8rem;
 }
 
 .search {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: 0.85rem;
 }
 
@@ -136,15 +136,15 @@ function select(itemId, pick) {
   flex: 1;
   min-width: 0;
   padding: 6px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
   font: inherit;
 }
 
 .item {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-line);
 }
 
 h3 {
@@ -162,8 +162,8 @@ ul {
   margin-top: 14px;
   padding: 9px 16px;
   border: 0;
-  border-radius: 8px;
-  background: #4338ca;
+  border-radius: var(--radius-2);
+  background: var(--color-primary);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -171,8 +171,8 @@ ul {
 }
 
 .submit:disabled {
-  background: #e2e8f0;
-  color: #64748b;
+  background: var(--color-line);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 </style>

@@ -106,7 +106,7 @@ const isReselecting = ref(false)
   </div>
 </template>
 
-<style scoped src="./choice.css"></style>
+<style scoped src="@/assets/styles/choice.css"></style>
 
 <style scoped>
 .trade-answer {
@@ -115,7 +115,7 @@ const isReselecting = ref(false)
 
 .notices {
   margin: 0 0 8px;
-  color: #92400e;
+  color: var(--color-warning);
   font-size: 0.85rem;
   line-height: 1.6;
 }
@@ -136,15 +136,15 @@ const isReselecting = ref(false)
 
 .badge {
   margin: 0 0 8px;
-  color: #475569;
+  color: var(--color-text-sub);
   font-size: 0.85rem;
 }
 
 .badge strong {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
 }
 
 /* 답변 본문: v-html 안의 요소라 :deep() 으로 꾸민다 */
@@ -177,7 +177,7 @@ const isReselecting = ref(false)
 .markdown :deep(th),
 .markdown :deep(td) {
   padding: 6px 10px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   text-align: left;
 }
 </style>
