@@ -1,10 +1,18 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { actionsFor, FILTERS, filterMembers, statusLabel } from '@/auth/memberList'
 import requestClient from '@/composables/requestClient'
 import { useAuth } from '@/composables/useAuth'
 
 const { currentUser } = useAuth()
+const router = useRouter()
+
+// 화면을 보는 중에 OTP 확인이 만료되거나 초기화되면 OTP 화면으로 보낸다.
+function showError(error) {
+  if (error.code?.startsWith('OTP_')) return router.replace({ name: 'AdminOtp' })
+  errorMessage.value = error.message
+}
 
 const filter = ref('PENDING')
 // 건수를 함께 보여 주려고 전체를 한 번 받아 화면에서 나눈다.
@@ -30,7 +38,7 @@ async function load() {
     members.value = (await requestClient.get('/api/admin/members')) ?? []
   } catch (error) {
     members.value = []
-    errorMessage.value = error.message
+    showError(error)
   } finally {
     loading.value = false
   }
@@ -56,7 +64,7 @@ async function confirm() {
       doneMessage.value = `${member.mbrNm || member.eml} 님을 ${label}했습니다.`
     }
   } catch (error) {
-    errorMessage.value = error.message
+    showError(error)
   } finally {
     busy.value = false
   }
