@@ -13,7 +13,6 @@ const { filter, members, loading, busy, errorMessage, doneMessage, ...list } = u
 const { visible, emptyText, count, load, change } = list
 // pending: 확인 창에 띄운 회원과 처리(승인·거절). 버튼을 누를 때 바뀐다.
 // dialog: 확인 창 요소
-// 확인 창에서 처리하려는 회원과 처리
 const pending = ref(null)
 const dialog = ref(null)
 
@@ -23,7 +22,6 @@ const formatDate = (value) => (value ? new Date(value).toLocaleString('ko-KR') :
 const isMe = (member) => member.mbrId === currentUser.value?.mbrId
 
 // 표의 승인·거절 버튼을 누르면 확인 창을 연다.
-// 처리는 확인 창을 거친다.
 async function ask(member, item) {
   pending.value = { member, ...item }
   doneMessage.value = ''
@@ -32,7 +30,6 @@ async function ask(member, item) {
 }
 
 // 확인 창에서 승인·거절을 누르면 창을 닫고 서버에 보낸다.
-// 확인 창을 닫고 처리한다.
 async function confirm() {
   const chosen = pending.value
   dialog.value.close()
