@@ -53,41 +53,4 @@ function onEdit(field, event) {
 
 <style scoped src="@/assets/styles/choice.css"></style>
 
-<style scoped>
-.review {
-  margin-top: 12px;
-}
-
-p {
-  margin: 0 0 8px;
-  line-height: 1.6;
-}
-
-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
-}
-
-em {
-  color: var(--color-warning);
-  font-style: normal;
-}
-
-textarea {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2);
-  color: inherit;
-  font: inherit;
-  resize: vertical;
-}
-
-.missing {
-  color: var(--color-warning);
-  font-size: 0.9rem;
-}
-</style>
+<style scoped lang="scss" src="./PhotoReview.scss"></style>

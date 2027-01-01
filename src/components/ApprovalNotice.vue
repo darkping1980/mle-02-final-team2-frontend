@@ -36,13 +36,4 @@ async function check() {
   </section>
 </template>
 
-<style scoped>
-.notice {
-  text-align: center;
-  padding: 60px 0;
-}
-
-button {
-  margin-top: 16px;
-}
-</style>
+<style scoped lang="scss" src="./ApprovalNotice.scss"></style>
