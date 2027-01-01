@@ -45,7 +45,8 @@ export function useTradeChat() {
       if (!done) return
       message.result = done.result
       message.jobId = done.jobId
-      previousJobId = done.result?.needsMoreFacts ? done.jobId : null
+      const needsMoreFacts = done.result?.needsMoreFacts
+      previousJobId = needsMoreFacts ? done.jobId : null
     } catch (error) {
       if (mine !== generation) return
       message.error = errorText(error)
@@ -78,11 +79,15 @@ export function useTradeChat() {
 
   // 트리에서 고른 번호들을 보낸다. 이미 검토한 답에서 다시 고르면 처음 트리를 만든 작업에 이어 붙인다.
   function chooseCodes(message, selectedCodes) {
-    const label = message.result.tree.items
-      .filter((item) => selectedCodes[item.id])
-      .map((item) => `${item.name}: ${findPath(item.nodes, selectedCodes[item.id]).at(-1)?.code}`)
-      .join(', ')
-    const source = message.result.reviews?.length ? message.sourceJobId : message.jobId
+    const pickedItems = message.result.tree.items.filter((item) => selectedCodes[item.id])
+    const lines = pickedItems.map((item) => {
+      const path = findPath(item.nodes, selectedCodes[item.id])
+      const picked = path.at(-1)
+      return `${item.name}: ${picked?.code}`
+    })
+    const label = lines.join(', ')
+    const isReviewed = message.result.reviews?.length
+    const source = isReviewed ? message.sourceJobId : message.jobId
     send(label, { previousJobId: source, selectedCodes })
   }
 

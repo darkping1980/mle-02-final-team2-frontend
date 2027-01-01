@@ -36,30 +36,37 @@ export function pickPhotos(files, current) {
  */
 export function mergeFields(results) {
   const all = results.flatMap((result) => result?.fields ?? [])
-  return Object.fromEntries(
-    FIELDS.map(({ name }) => {
-      const found = all.filter((field) => field.name === name)
-      const read = found.filter((field) => field.basis === 'READ')
-      const used = read.length ? read : found
-      const value = [...new Set(used.map((field) => field.value))].join(' / ').slice(0, MAX_VALUE)
-      return [name, { value, isGuess: Boolean(used.length) && !read.length }]
-    }),
-  )
+  const pairs = FIELDS.map(({ name }) => {
+    const found = all.filter((field) => field.name === name)
+    const read = found.filter((field) => field.basis === 'READ')
+    const used = read.length ? read : found
+    const texts = used.map((field) => field.value)
+    // 같은 값은 한 번만
+    const unique = [...new Set(texts)]
+    const value = unique.join(' / ').slice(0, MAX_VALUE)
+    const isGuess = Boolean(used.length) && !read.length
+    return [name, { value, isGuess }]
+  })
+  return Object.fromEntries(pairs)
 }
 
 /** 채워야 하는데 비어 있는 항목의 이름표 */
 export function missingLabels(values) {
-  return FIELDS.filter(({ name }) => REQUIRED.includes(name) && !values[name].value.trim()).map(
-    (field) => field.label,
-  )
+  const missing = FIELDS.filter(({ name }) => {
+    const isEmpty = !values[name].value.trim()
+    return REQUIRED.includes(name) && isEmpty
+  })
+  return missing.map((field) => field.label)
 }
 
 /** 확인한 항목으로 보낼 질문을 만든다. 품명·재질·용도가 모두 비면 빈 글. */
 export function composeQuestion(values) {
-  const lines = FIELDS.filter(({ name }) => values[name].value.trim()).map(
-    ({ name, label }) =>
-      `${label}: ${values[name].value.trim()}${values[name].isGuess ? ' (사진으로 추정)' : ''}`,
-  )
+  const filled = FIELDS.filter(({ name }) => values[name].value.trim())
+  const lines = filled.map(({ name, label }) => {
+    const text = values[name].value.trim()
+    const mark = values[name].isGuess ? ' (사진으로 추정)' : ''
+    return `${label}: ${text}${mark}`
+  })
   const hasSubject = ['productName', 'material', 'use'].some((name) => values[name].value.trim())
   // 세율은 질문에서 물어야 조회되므로 함께 묻는다.
   return hasSubject

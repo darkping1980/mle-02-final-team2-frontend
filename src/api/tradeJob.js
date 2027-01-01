@@ -47,9 +47,9 @@ export async function runTradeJob(client, payload, options = {}) {
     onProgress(job.progress ?? [])
     if (job.jobStatus === 'DONE') return { jobId, result: job.result }
     if (job.jobStatus === 'FAILED') {
-      throw Object.assign(new Error(job.failure?.message ?? '질문을 처리하지 못했습니다.'), {
-        code: job.failure?.code ?? 'ENGINE_ERROR',
-      })
+      const message = job.failure?.message ?? '질문을 처리하지 못했습니다.'
+      const code = job.failure?.code ?? 'ENGINE_ERROR'
+      throw Object.assign(new Error(message), { code })
     }
   }
   throw Object.assign(new Error('답변이 너무 오래 걸립니다. 잠시 뒤 다시 질문해 주세요.'), {
@@ -59,12 +59,17 @@ export async function runTradeJob(client, payload, options = {}) {
 
 /** 되묻기 질문을 화면에서 쓰는 모양 { id, text, facts } 로 맞춘다. */
 export function followUps(result) {
-  return (result?.questions ?? []).map((question, index) => ({
-    id: question.id || `q${index}`,
-    text: question.text || question.question || '',
-    facts: (question.options
+  const questions = result?.questions ?? []
+  return questions.map((question, index) => {
+    // 선택지가 있으면 그 문장들, 없으면 예·아니오 문장
+    const candidates = question.options
       ? question.options.map((option) => option.fact)
       : [question.yesFact, question.noFact]
-    ).filter(Boolean),
-  }))
+    return {
+      id: question.id || `q${index}`,
+      text: question.text || question.question || '',
+      // 빈 문장은 버린다.
+      facts: candidates.filter(Boolean),
+    }
+  })
 }

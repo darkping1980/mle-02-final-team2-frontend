@@ -18,16 +18,23 @@ defineEmits(['choose-fact', 'choose-code', 'choose-codes'])
 
 const body = computed(() => renderMarkdown(props.result.answer || props.result.reason))
 // 트리를 주지 않는 이전 AI 서버의 답은 번호 버튼으로 보인다.
-const tree = computed(() => (props.result.tree?.items?.length ? props.result.tree : null))
-const isAsking = computed(() => props.result.items?.some((item) => item.status === 'ASKING'))
-const cards = computed(() =>
-  (props.result.reviews ?? [])
-    .map((review) => ({
-      review,
-      item: tree.value?.items.find((item) => item.id === review.itemId),
-    }))
-    .filter((card) => card.item),
-)
+const tree = computed(() => {
+  const hasItems = props.result.tree?.items?.length
+  return hasItems ? props.result.tree : null
+})
+const isAsking = computed(() => {
+  const items = props.result.items
+  return items?.some((item) => item.status === 'ASKING')
+})
+const cards = computed(() => {
+  const reviews = props.result.reviews ?? []
+  const paired = reviews.map((review) => {
+    const item = tree.value?.items.find((each) => each.id === review.itemId)
+    return { review, item }
+  })
+  // 트리에 없는 물품의 검토는 카드로 만들지 않는다.
+  return paired.filter((card) => card.item)
+})
 const isReselecting = ref(false)
 </script>
 

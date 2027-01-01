@@ -14,7 +14,8 @@ export function useStorage(next) {
 /** 만료되지 않은 로그인 정보. 없거나 만료됐으면 null. */
 export function getSession(now = Date.now()) {
   try {
-    const session = JSON.parse(storage?.getItem(KEY) ?? 'null')
+    const saved = storage?.getItem(KEY) ?? 'null'
+    const session = JSON.parse(saved)
     if (session?.accessToken && session.expiresAt > now) return session
   } catch {
     // 읽을 수 없는 값은 로그인하지 않은 것으로 본다.
