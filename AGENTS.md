@@ -6,11 +6,11 @@
 
 MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아직 정해지지 않았고, 공통 뼈대와 로그인을 만들고 있다.
 
-| 저장소 | 역할 | 로컬 경로 |
-|---|---|---|
-| mle-02-final-team2-frontend | 화면 (Vue.js) | `C:\mle-02-final-team2\mle-02-final-team2-frontend` |
-| mle-02-final-team2-backend | API, 인증, DB (Spring Boot) | `C:\mle-02-final-team2\mle-02-final-team2-backend` |
-| mle-02-final-team2-fastapi | AI 서버 (FastAPI). 백엔드가 중계해 호출한다 | `C:\mle-02-final-team2\mle-02-final-team2-fastapi` |
+| 저장소 | 역할 |
+|---|---|
+| mle-02-final-team2-frontend | 화면 (Vue.js) |
+| mle-02-final-team2-backend | API, 인증, DB (Spring Boot) |
+| mle-02-final-team2-fastapi | AI 서버 (FastAPI). 백엔드가 중계해 호출한다 |
 
 ## 기술 구성과 로컬 실행
 
@@ -19,18 +19,6 @@ MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아�
 - `npm test`, `npm run build`, `npm run format`
 - 백엔드 호출은 `src/composables/requestClient.js` 를 쓴다.
 - 화면은 정적 import 한다. 빌드 난독화가 지연 로딩 파일을 누락시키는 문제가 있다.
-
-## 배포 구조 (2026-12-31 확인)
-
-```text
-팀 저장소 main ──(배포용 포크가 주기적으로 동기화)──> 포크 main ──> Cloudflare Pages ──> https://team2.nyangdrip.com
-브라우저 ──> https://api.nyangdrip.com (Cloudflare 프록시) ──> 백엔드 서버(Spring Boot)
-```
-
-- **프론트 `main` 에 병합하면 운영에 자동 배포된다.** 백엔드 변경이 필요한 화면은 백엔드를 먼저 배포한다.
-- Pages: 프로젝트 `mle-02-final-team2-frontend`, 빌드 `npm run build`, 출력 `dist`
-- 백엔드는 별도 서버에서 실행한다 (Cloudflare Tunnel 을 쓰지 않는다). 저장소에 자동 배포 설정이 없다.
-- FastAPI 는 외부에 노출돼 있지 않다.
 
 ## 인증 구조
 
@@ -43,42 +31,9 @@ MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아�
 - 화면은 토큰을 `sessionStorage` 에 둔다. 리프레시 토큰은 없고, 로그아웃은 브라우저에서 토큰을 버린다.
 - Google Client Secret 은 쓰지 않는다. FastAPI 는 인증하지 않는다.
 
-## DB 설계 규칙 (요약)
+## DB 설계 규칙
 
-**테이블을 먼저 설계해 확인받은 뒤 코드를 쓴다.** DDL 파일은 백엔드 저장소 `database/oracle/final_team2/` 에 둔다.
-
-- 스키마 `FINAL_TEAM2`, 테이블 접두어 `TEAM2_`. 대문자와 밑줄만 쓰고 큰따옴표 식별자는 쓰지 않는다.
-- 객체 이름: `PK_<테이블>`, `UK_<테이블>_<컬럼>`, `IDX_<테이블>_<컬럼>`, `SEQ_<테이블>`, `VW_<이름>`
-- 컬럼은 표준 약어를 쓴다. 사전에 없는 약어는 먼저 아래 목록에 올리고 확인받는다.
-- 모든 테이블에 PK 를 둔다. 식별자는 `<대상>_ID`, 타입 `VARCHAR2(20 CHAR)`. 자식 테이블은 부모 PK 전체를 앞쪽에 승계하고 이름·타입·길이를 같게 한다.
-- 물리 FK 와 업무용 CHECK 는 만들지 않는다 (예외는 승인 필요). 관계는 문서에 적고 애플리케이션이 검증한다. 기본 제약은 PK, NOT NULL, 필요한 UNIQUE 다.
-- 외부 시스템의 ID(예: 구글 `sub`)는 PK 로 쓰지 않고 일반 컬럼 + UNIQUE 로 둔다.
-- 모든 테이블과 컬럼에 짧은 한글 명사형 `COMMENT ON` 을 단다.
-- 관리 컬럼 4개를 마지막에 둔다: `CREATE_DATE`, `CREATE_USER_ID`, `UPDATE_DATE`, `UPDATE_USER_ID`. 모두 NOT NULL, 일시 기본값 `SYSTIMESTAMP`, 사용자 ID 는 애플리케이션이 넣는다.
-- 업무 일자는 `VARCHAR2(8 BYTE)` `YYYYMMDD`, 유효기간은 `VALID_START_DATE`·`VALID_END_DATE`, 시각은 `TIMESTAMP WITH TIME ZONE`.
-- DDL 은 스키마명을 명시하고 다시 실행해도 안전하게 쓴다 (`IF NOT EXISTS`). `DROP`, `TRUNCATE`, 전체 `DELETE` 는 하지 않는다.
-
-### 채번
-
-- 대리키는 `FINAL_TEAM2.FN_GET_BIZ_ID('<테이블>')` 를 INSERT 전에 명시 호출해 받는다. 형식 `YYYYMMDD_NNNNNN` (Asia/Seoul). 컬럼 DEFAULT 로 채번하지 않는다.
-- 새 테이블에는 `SEQ_<테이블>` 을 `START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 99999999999 NOCYCLE NOCACHE NOORDER` 로 만든다.
-- **NOCYCLE 예외 사유:** 원래 표준은 `CYCLE MAXVALUE 999999` 지만, 같은 날 999,999 건을 넘기면 같은 ID 가 다시 만들어진다. 번호를 다시 쓰지 않게 바꿨다. 100만 미만의 ID 형식은 같고, 그 이상은 번호가 늘어나며 20자를 넘지 않는다.
-
-### 약어
-
-| 용어 | 약어 | 용어 | 약어 |
-|---|---|---|---|
-| DOCUMENT | DOC | QUANTITY | QTY |
-| LOCATION | LOC | AMOUNT | AMT |
-| CLASSIFICATION | CLSF | CODE | CD |
-| DECISION | DCSN | COMMON | CMN |
-| EVIDENCE | EVD | GROUP | GRP |
-| REFERENCE | REF | NAME | NM |
-| INFORMATION | INFO | NUMBER | NO |
-| DESCRIPTION | DESC | IDENTIFIER | ID |
-| SEQUENCE | SEQ | | |
-
-이 프로젝트에서 새로 쓴 약어: MEMBER=`MBR`, LOGIN=`LGN`, EMAIL=`EML`, SUBJECT=`SUB`, APPROVAL=`APRV`
+백엔드 저장소 [AGENTS.md](https://github.com/encore-ai-campus/mle-02-final-team2-backend/blob/main/AGENTS.md) 의 DB 설계 규칙과 약어를 따른다.
 
 ## 주석 가이드
 
@@ -96,22 +51,4 @@ MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아�
 - 테이블이 필요하면 설계와 DDL 확인이 코드보다 먼저다.
 - 배포와 클라우드 설정 변경은 담당자 확인 후에 한다.
 - 확인하지 않은 것을 완료로 적지 않는다.
-
-## 인계 메모
-
-**작업이 끝날 때마다 이 절을 갱신한다.**
-
-### 현재 상태 (2026-12-31)
-
-- 메인 화면에 질문창(`src/components/AskPanel.vue`)을 추가했다. 답변 API 는 아직 없어 안내 문구만 표시한다.
-- 구글 로그인(백엔드 방식) 전환을 운영에 배포했고, 운영에서 로그인·로그아웃을 확인했다. 위 인증 구조가 현재 구조다.
-- Cloudflare Pages 의 `VITE_SUPABASE_*` 변수를 삭제하고 다시 배포했다. 빌드 변수는 `NODE_VERSION`, `VITE_API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID` 다.
-- 회원 승인(대기 안내, `/admin/members`)을 백엔드와 화면 모두 운영에 배포했다. 관리자 계정은 서버 비밀 설정 `app.admin.emails` 로 정한다.
-- 메인 화면의 질문 입력창은 승인된 회원에게만 보인다. 답변 API 는 아직 연결하지 않았다.
-- 배포용 포크의 동기화는 예약 시간보다 몇 시간 늦을 수 있다. 바로 반영하려면 담당자가 `sync-upstream` 워크플로를 수동 실행한다.
-- 로그인 버튼을 누른 뒤 백엔드 응답을 기다리는 동안 "로그인 중" 을 보여 준다.
-
-### 다음 할 일
-
-1. 리프레시 토큰 검토
-2. 주제 기능 결정 후 화면 추가
+- 프론트 `main` 에 병합하면 운영에 자동 배포된다. 백엔드 변경이 필요한 화면은 백엔드를 먼저 배포한다.
