@@ -1,8 +1,8 @@
 // 품목분류 대화의 상태와 전송 흐름. 답변은 작업을 접수한 뒤 끝날 때까지 확인한다.
 import { onUnmounted, ref } from 'vue'
-import requestClient from '@/composables/requestClient'
-import { findPath } from '@/composables/codeTree'
-import { errorText, runTradeJob } from '@/composables/tradeJob'
+import requestClient from '@/api/requestClient'
+import { findPath } from '@/utils/codeTree'
+import { errorText, runTradeJob } from '@/api/tradeJob'
 
 /**
  * 대화 목록, 자료 출처, 전송 함수를 돌려준다.

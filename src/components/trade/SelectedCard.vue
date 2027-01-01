@@ -2,7 +2,7 @@
 // 고른 번호 하나의 검토 카드: 번호, 분류 경로, 검토 의견, 함께 비교할 번호.
 // props: review({itemId, code, verdict, reason, alternatives}), item(트리의 같은 물품)
 import { computed } from 'vue'
-import { findPath, formatCode } from '@/composables/codeTree'
+import { findPath, formatCode } from '@/utils/codeTree'
 
 const props = defineProps({
   review: { type: Object, required: true },

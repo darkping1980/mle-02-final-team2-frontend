@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { getSession, onSessionChange } from '@/auth/tokenStore'
 import { createAuthGuard } from './authGuard'
 import { isAdmin } from '@/auth/member'
-import requestClient from '@/composables/requestClient'
+import requestClient from '@/api/requestClient'
 // 화면은 정적으로 가져온다. 현재 빌드의 난독화가 지연 로딩 파일을 누락시키는 문제가 있다.
 import MainView from '../views/main/MainView.vue'
 import AdminMembersView from '../views/admin/AdminMembersView.vue'

@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import requestClient from '@/composables/requestClient'
+import requestClient from '@/api/requestClient'
 import {
   clearSession,
   getSession,

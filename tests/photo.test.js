@@ -6,7 +6,7 @@ import {
   missingLabels,
   pickPhotos,
   targetSize,
-} from '../src/composables/photo.js'
+} from '../src/utils/photo.js'
 
 const field = (name, value, basis = 'READ') => ({ name, value, basis })
 const file = (name, type) => ({ name, type })

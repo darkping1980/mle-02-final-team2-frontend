@@ -7,7 +7,7 @@ import CodeTree from '@/components/trade/CodeTree.vue'
 import EvidenceList from '@/components/trade/EvidenceList.vue'
 import FollowUpQuestions from '@/components/trade/FollowUpQuestions.vue'
 import SelectedCard from '@/components/trade/SelectedCard.vue'
-import { renderMarkdown } from '@/composables/markdown'
+import { renderMarkdown } from '@/utils/markdown'
 
 const props = defineProps({
   result: { type: Object, required: true },

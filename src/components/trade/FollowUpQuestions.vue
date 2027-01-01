@@ -1,7 +1,7 @@
 <script setup>
 // 되묻는 질문과 답 버튼. props: result(답변 결과), disabled. 이벤트: choose(사실 문장)
 import { computed } from 'vue'
-import { followUps } from '@/composables/tradeJob'
+import { followUps } from '@/api/tradeJob'
 
 const props = defineProps({
   result: { type: Object, required: true },

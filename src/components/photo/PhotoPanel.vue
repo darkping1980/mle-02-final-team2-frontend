@@ -3,7 +3,7 @@
 // props: disabled(질문 진행 중). 이벤트: ask(질문 글). API 호출은 usePhotos 가 맡는다.
 import { computed, ref } from 'vue'
 import PhotoReview from '@/components/photo/PhotoReview.vue'
-import { MAX_PHOTOS } from '@/composables/photo'
+import { MAX_PHOTOS } from '@/utils/photo'
 import { usePhotos } from '@/composables/usePhotos'
 
 defineProps({

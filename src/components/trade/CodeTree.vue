@@ -3,7 +3,7 @@
 // props: tree(API 의 result.tree), disabled. 이벤트: submit({물품 id: 고른 번호})
 import { computed, reactive, ref, useId } from 'vue'
 import CodeTreeNode from '@/components/trade/CodeTreeNode.vue'
-import { findPath, initialOpen, isSelectionComplete, searchTree } from '@/composables/codeTree'
+import { findPath, initialOpen, isSelectionComplete, searchTree } from '@/utils/codeTree'
 
 const props = defineProps({
   tree: { type: Object, required: true },

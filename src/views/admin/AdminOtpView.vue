@@ -3,7 +3,7 @@ import QRCode from 'qrcode'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { saveSession } from '@/auth/tokenStore'
-import requestClient from '@/composables/requestClient'
+import requestClient from '@/api/requestClient'
 
 // 관리자 OTP: 미등록이면 QR 등록 → 복구 코드 저장, 등록했으면 코드 확인.
 const router = useRouter()

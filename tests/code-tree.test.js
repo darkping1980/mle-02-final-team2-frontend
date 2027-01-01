@@ -9,7 +9,7 @@ import {
   initialOpen,
   isSelectionComplete,
   searchTree,
-} from '../src/composables/codeTree.js'
+} from '../src/utils/codeTree.js'
 
 const node = (key, label, pick = '', children = [], code = '') => ({
   key,

@@ -1,7 +1,7 @@
 <script setup>
 // 답변의 근거 목록. 사례는 원문을, 관세율은 세율 표를 펼쳐 본다. props: evidence(API 의 result.evidence)
-import { formatCode } from '@/composables/codeTree'
-import { tidyEvidenceText } from '@/composables/evidenceText'
+import { formatCode } from '@/utils/codeTree'
+import { tidyEvidenceText } from '@/utils/evidenceText'
 
 defineProps({
   evidence: { type: Array, required: true },
