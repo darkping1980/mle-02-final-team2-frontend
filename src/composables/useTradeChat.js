@@ -58,6 +58,11 @@ export function useTradeChat() {
     send(question, previousJobId ? { question, previousJobId } : { question })
   }
 
+  // 되묻는 중이어도 앞 작업에 붙이지 않고 새 질문으로 보낸다 (사진에서 만든 질문).
+  function askNew(question) {
+    send(question, { question })
+  }
+
   // 되묻기에서 고른 사실 문장을 답으로 보낸다.
   function chooseFact(message, fact) {
     send(fact, { question: fact, facts: [fact], previousJobId: message.jobId })
@@ -98,5 +103,16 @@ export function useTradeChat() {
     }
   }
 
-  return { messages, sources, busy, ask, chooseFact, chooseCode, chooseCodes, reset, loadSources }
+  return {
+    messages,
+    sources,
+    busy,
+    ask,
+    askNew,
+    chooseFact,
+    chooseCode,
+    chooseCodes,
+    reset,
+    loadSources,
+  }
 }

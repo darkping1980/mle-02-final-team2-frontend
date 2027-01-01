@@ -19,7 +19,7 @@ flowchart LR
 ```
 src/
   views/         라우트 화면 (main, admin)
-  components/    머리글, 로그인 버튼, 질문 창 등
+  components/    머리글, 로그인 버튼, 질문 창, 사진으로 묻기(photo/) 등
   composables/   백엔드 요청, 로그인 상태, 질문 작업 흐름
   auth/          토큰 보관, 회원·권한 판정
   router/        경로와 화면 보호

@@ -103,6 +103,11 @@ function prepareOptions(body, options = {}) {
     return { ...options, headers, body }
   }
 
+  // 파일 하나를 그대로 보내는 경우 (사진)
+  if (body instanceof Blob) {
+    return { ...options, headers: { ...headers, 'Content-Type': body.type }, body }
+  }
+
   // B. 일반 JSON 전송인 경우
   if (
     headers['Content-Type']?.includes('multipart/form-data') ||
