@@ -12,6 +12,7 @@ markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
 }
 
 /** Markdown 글을 v-html 에 넣을 수 있는 HTML 로 바꾼다. 값이 없으면 빈 문자열. */
+// 답변 본문을 그릴 때(TradeAnswer) 쓴다.
 export function renderMarkdown(text) {
   return markdown.render(text ?? '')
 }

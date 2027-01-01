@@ -11,6 +11,7 @@ import { saveSession } from '@/auth/tokenStore'
  */
 export function useAdminOtp(focusInput) {
   const router = useRouter()
+  // 서버의 등록 상태와 사용자의 입력에 따라 아래 값들이 바뀐다.
   const step = ref('loading') // loading, setup, verify, codes, error
   const qrImage = ref('')
   const secret = ref('')
@@ -20,6 +21,7 @@ export function useAdminOtp(focusInput) {
   const busy = ref(false)
   const errorMessage = ref('')
 
+  // title: 화면 제목. step 이 바뀌면 다시 계산된다. goMembers: 회원 관리로 이동
   const title = computed(() => (step.value === 'setup' ? 'OTP 등록' : 'OTP 확인'))
   const goMembers = () => router.replace({ name: 'AdminMembers' })
 

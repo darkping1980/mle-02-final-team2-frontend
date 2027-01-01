@@ -16,6 +16,7 @@ function join(left, right) {
   return left + (isSpaced ? ' ' : '') + right
 }
 
+// 잘린 줄들을 문단으로 다시 묶는다. 근거를 펼쳐 볼 때 실행된다.
 function reflow(body) {
   const paragraphs = []
   let isOpen = false

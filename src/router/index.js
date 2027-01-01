@@ -1,3 +1,4 @@
+// 주소와 화면을 잇고, 로그인·관리자·OTP 가 필요한 화면을 지킨다.
 import { createRouter, createWebHistory } from 'vue-router'
 import { getSession, onSessionChange } from '@/auth/tokenStore'
 import { createAuthGuard } from './authGuard'
@@ -22,6 +23,7 @@ const routes = [
   { path: '/admin/otp', name: 'AdminOtp', component: AdminOtpView, meta: { requiresAdmin: true } },
 ]
 
+// 이동할 때마다 beforeEach 의 검사를 거친다.
 const router = createRouter({ history: createWebHistory(), routes })
 // 관리자 여부는 저장된 값이 아니라 서버 응답으로 판정한다.
 const resolveAdmin = async () => isAdmin(await getMe())

@@ -1,3 +1,4 @@
+// 화면의 모든 서버 요청이 지나는 곳. api 폴더의 함수들이 가져다 쓰고, 화면에서는 직접 부르지 않는다.
 import { authorizationHeader, clearSession } from '@/auth/tokenStore'
 import { toApiError, unwrapData } from './apiEnvelope'
 
@@ -93,6 +94,7 @@ async function baseFetch(endpoint, options = {}) {
 /**
  * [2. 요청 가공 헬퍼 (Request Transformer)]
  */
+// post·put 을 부를 때마다 보낼 본문의 종류(FormData, 파일, JSON)에 맞게 헤더와 본문을 만든다.
 function prepareOptions(body, options = {}) {
   const headers = { ...options.headers }
 
@@ -127,6 +129,7 @@ function prepareOptions(body, options = {}) {
 }
 
 // [3. 외부 공개용 requestClient 객체]
+// get·post·put·delete 는 우리 백엔드용, external 은 외부 주소용이다.
 const requestClient = {
   get: (endpoint, options = {}) => baseFetch(endpoint, { ...options, method: 'GET' }),
 

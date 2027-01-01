@@ -9,6 +9,8 @@ import { errorText } from '@/api/tradeJob'
  * 부르는 API: POST·GET /api/trade/jobs, GET /api/trade/sources
  */
 export function useTradeChat() {
+  // messages: 대화 목록. 보낼 때 하나 늘고, 답이 오면 그 항목이 채워진다.
+  // sources: 자료 출처. busy: 답을 기다리는 중. nextId: 대화 번호
   const messages = ref([])
   const sources = ref([])
   const busy = ref(false)

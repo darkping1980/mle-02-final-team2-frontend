@@ -1,11 +1,13 @@
 // 사진으로 묻기의 계산: 줄일 크기, 고를 수 있는 파일, 여러 장의 결과 합치기, 질문 글 만들기.
 
+// 사진 장수, 긴 변 길이(px), 항목 한 칸의 글자 수 한도
 export const MAX_PHOTOS = 3
 export const MAX_SIDE = 1600
 // 운영 서버 앞단(nginx)의 기본 본문 한도 1MB 안쪽으로 보낸다.
 export const MAX_BYTES = 900 * 1024
 export const MAX_VALUE = 300
 
+// 사진에서 읽는 항목. name 은 서버가 쓰는 이름, label 은 화면 이름
 export const FIELDS = [
   { name: 'productName', label: '품명' },
   { name: 'material', label: '재질·원재료' },
@@ -34,6 +36,7 @@ export function pickPhotos(files, current) {
  * 사진별 읽기 결과를 항목별 {value, isGuess} 로 합친다.
  * 적힌 글을 읽은 값이 있으면 추정은 버리고, 서로 다른 값은 " / " 로 잇는다.
  */
+// 사진을 모두 읽은 뒤 한 번 실행된다.
 export function mergeFields(results) {
   const all = results.flatMap((result) => result?.fields ?? [])
   const pairs = FIELDS.map(({ name }) => {
