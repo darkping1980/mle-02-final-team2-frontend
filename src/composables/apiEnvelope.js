@@ -1,6 +1,7 @@
 // 백엔드 응답 해석. 공통 응답 틀 { requestId, status, data, error } 과 이전 형식을 모두 읽는다.
 // 이전 형식: 성공은 데이터 그대로, 오류는 { code, message }.
 
+// 서버가 문구를 주지 않았을 때 쓴다.
 const DEFAULT_MESSAGE = '요청 처리에 실패했습니다.'
 
 /** 공통 응답 틀인지 확인한다. status 값까지 봐야 { status: 'UP' } 같은 응답과 구분된다. */

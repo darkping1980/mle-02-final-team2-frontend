@@ -1,3 +1,4 @@
+// 백엔드 응답 해석(apiEnvelope) 테스트
 import assert from 'node:assert/strict'
 import test from 'node:test'
 

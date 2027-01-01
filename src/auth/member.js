@@ -7,10 +7,12 @@ export function isBlocked(member) {
   return member?.aprvStatusCd === 'PENDING' || member?.aprvStatusCd === 'REJECTED'
 }
 
+/** 승인된 회원인지 */
 export function isApproved(member) {
   return member?.aprvStatusCd === 'APPROVED'
 }
 
+/** 승인된 관리자인지 */
 export function isAdmin(member) {
   return member?.roleCd === 'ADMIN' && member.aprvStatusCd === 'APPROVED'
 }

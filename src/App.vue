@@ -1,3 +1,4 @@
+<!-- 전체 틀: 머리글, 본문(승인 대기·거절이면 안내, 아니면 라우트 화면), 바닥글 -->
 <template>
   <div class="app-wrapper">
     <AppHeader />

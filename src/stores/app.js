@@ -6,6 +6,7 @@ import requestClient from '@/composables/requestClient'
 export const useAppStore = defineStore('app', () => {
   const backendStatus = ref('확인 중')
 
+  // GET /api/health 로 연결 상태 문구를 갱신한다.
   async function checkBackend() {
     try {
       const body = await requestClient.get('/api/health')

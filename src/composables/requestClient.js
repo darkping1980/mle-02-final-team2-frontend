@@ -1,6 +1,7 @@
 import { authorizationHeader, clearSession } from '@/auth/tokenStore'
 import { toApiError, unwrapData } from './apiEnvelope'
 
+// 백엔드·외부 API 를 부르는 공통 통신 객체. 백엔드 요청에만 인증 헤더를 붙인다.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 /**
@@ -40,6 +41,7 @@ async function baseFetch(endpoint, options = {}) {
     if (authorization) requestHeaders.set('Authorization', authorization)
   }
 
+  // 3. 주소 뒤에 쿼리 문자열을 붙인다.
   // 만약 params(예: { page: 1, search: '안녕' })가 전달되었다면?
   if (params && typeof params === 'object') {
     const searchParams = new URLSearchParams()

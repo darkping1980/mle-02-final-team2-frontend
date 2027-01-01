@@ -1,4 +1,5 @@
 <script setup>
+// 머리글. 로그인하면 이름·로그아웃(관리자는 회원 관리 링크), 아니면 로그인 버튼을 보인다.
 import GoogleLoginButton from '@/components/GoogleLoginButton.vue'
 import { useAuth } from '@/composables/useAuth'
 import { isAdmin } from '@/auth/member'

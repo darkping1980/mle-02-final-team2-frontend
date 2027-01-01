@@ -20,11 +20,13 @@ const input = ref(null)
 const title = computed(() => (step.value === 'setup' ? 'OTP 등록' : 'OTP 확인'))
 const goMembers = () => router.replace({ name: 'AdminMembers' })
 
+// 화면을 그린 뒤 코드 입력 칸에 커서를 둔다.
 async function focusInput() {
   await nextTick()
   input.value?.focus()
 }
 
+// 등록 여부를 확인해 첫 단계를 정한다. 이미 확인한 토큰이면 회원 관리로 보낸다.
 async function start() {
   step.value = 'loading'
   errorMessage.value = ''
@@ -47,6 +49,7 @@ async function start() {
   }
 }
 
+// 코드를 보낸다. 등록 중이면 복구 코드를 보이고, 확인이면 회원 관리로 간다.
 async function submit() {
   if (busy.value || !code.value.trim()) return
   busy.value = true

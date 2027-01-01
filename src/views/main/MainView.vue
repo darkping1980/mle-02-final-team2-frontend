@@ -1,4 +1,5 @@
 <script setup>
+// 첫 화면. 백엔드 상태를 보이고 승인 회원에게 질문 창을 연다.
 import { onMounted } from 'vue'
 import AskPanel from '@/components/AskPanel.vue'
 import { isApproved } from '@/auth/member'

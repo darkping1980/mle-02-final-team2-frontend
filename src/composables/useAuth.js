@@ -15,6 +15,7 @@ onSessionChange((session) => {
   currentUser.value = session?.member ?? null
 })
 
+/** currentUser(로그인 회원, 없으면 null)와 로그인·로그아웃·승인 상태 갱신 함수를 돌려준다. */
 export function useAuth() {
   // Google ID 토큰을 백엔드에 보내 자체 토큰을 받는다. 실패하면 예외를 던진다.
   const login = async (idToken) => {

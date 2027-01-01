@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import obfuscator from 'vite-plugin-javascript-obfuscator'
 
+/** 개발 서버와 빌드(난독화·최적화) 설정 */
 export default defineConfig({
   plugins: [
     vue(),

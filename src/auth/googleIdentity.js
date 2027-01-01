@@ -1,3 +1,4 @@
+// Google Identity Services(구글 로그인 버튼) 스크립트를 불러온다.
 const SCRIPT_URL = 'https://accounts.google.com/gsi/client'
 
 let loading = null
