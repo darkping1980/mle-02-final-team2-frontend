@@ -1,3 +1,4 @@
+// 질문 접수·확인 흐름(tradeJob) 테스트
 import assert from 'node:assert/strict'
 import test from 'node:test'
 

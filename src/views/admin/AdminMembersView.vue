@@ -1,4 +1,5 @@
 <script setup>
+// 관리자의 회원 목록과 승인·거절 화면. GET /api/admin/members, POST .../approve·reject 를 부른다.
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { actionsFor, FILTERS, filterMembers, statusLabel } from '@/auth/memberList'
@@ -31,6 +32,7 @@ const count = (status) => filterMembers(members.value, status).length
 const formatDate = (value) => (value ? new Date(value).toLocaleString('ko-KR') : '-')
 const isMe = (member) => member.mbrId === currentUser.value?.mbrId
 
+// 전체 회원을 다시 읽는다. 실패하면 목록을 비우고 오류를 보인다.
 async function load() {
   loading.value = true
   errorMessage.value = ''
@@ -52,6 +54,7 @@ async function ask(member, item) {
   dialog.value.showModal()
 }
 
+// 확인 창에서 누른 처리를 서버에 보내고 목록을 다시 읽는다.
 async function confirm() {
   const { member, action, label } = pending.value
   dialog.value.close()

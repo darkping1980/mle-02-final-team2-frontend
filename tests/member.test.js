@@ -1,3 +1,4 @@
+// 승인·권한 판정(member) 테스트
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { isAdmin, isApproved, isBlocked } from '../src/auth/member.js'

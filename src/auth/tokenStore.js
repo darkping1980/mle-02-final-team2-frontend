@@ -22,6 +22,7 @@ export function getSession(now = Date.now()) {
   return null
 }
 
+/** 로그인 응답을 저장하고 구독자에게 알린다. expiresIn(초)은 만료 시각(밀리초)으로 바꾼다. */
 export function saveSession({ accessToken, expiresIn, member }) {
   const session = { accessToken, expiresAt: Date.now() + expiresIn * 1000, member }
   storage.setItem(KEY, JSON.stringify(session))
@@ -42,6 +43,7 @@ export function authorizationHeader() {
   return session ? `Bearer ${session.accessToken}` : null
 }
 
+/** 로그아웃. 저장 값을 지우고 구독자에게 알린다. */
 export function clearSession() {
   storage?.removeItem(KEY)
   notify()
@@ -55,6 +57,7 @@ export function onSessionChange(listener) {
   return () => listeners.delete(listener)
 }
 
+/** 현재 상태를 전달하고 만료 타이머를 다시 잡는다. */
 function notify() {
   const session = getSession()
   listeners.forEach((listener) => listener(session))

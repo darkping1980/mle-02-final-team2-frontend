@@ -1,3 +1,4 @@
+// 라우터 화면 보호(authGuard) 테스트
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createAuthGuard } from '../src/router/authGuard.js'

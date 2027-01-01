@@ -19,11 +19,13 @@ let previousJobId = null
 
 onUnmounted(() => generation++)
 
+// 화면을 다시 그린 뒤 대화 끝으로 스크롤한다.
 async function scrollToEnd() {
   await nextTick()
   if (list.value) list.value.scrollTop = list.value.scrollHeight
 }
 
+// label 을 내 말풍선으로 보이고 payload 로 작업을 접수해 끝날 때까지 확인한다. 실패하면 말풍선에 오류를 적는다.
 async function send(label, payload) {
   if (busy.value) return
   busy.value = true
@@ -60,6 +62,7 @@ async function loadSources() {
   }
 }
 
+// 입력 칸의 글을 보낸다. 되묻는 중이면 앞 작업의 답으로 보낸다.
 function ask() {
   const question = draft.value.trim()
   if (!question || busy.value) return
@@ -67,10 +70,12 @@ function ask() {
   send(question, previousJobId ? { question, previousJobId } : { question })
 }
 
+// 되묻기에서 고른 사실 문장을 답으로 보낸다.
 function chooseFact(message, fact) {
   send(fact, { question: fact, facts: [fact], previousJobId: message.jobId })
 }
 
+// 되묻기에서 고른 번호를 물품별 선택으로 보낸다.
 function chooseCode(message, item, option) {
   send(`${item.name}: ${option.code} ${option.name}`, {
     previousJobId: message.jobId,
@@ -83,6 +88,7 @@ function canChoose(message) {
   return !busy.value && message === messages.value.at(-1)
 }
 
+// Enter 로 보낸다. Shift + Enter 는 줄 바꿈이라 여기 오지 않는다.
 function onEnter(event) {
   // 한글 조합 중의 Enter 는 글자를 확정하는 입력이므로 보내지 않는다.
   if (event.isComposing || event.keyCode === 229) return
@@ -90,6 +96,7 @@ function onEnter(event) {
   ask()
 }
 
+// 대화를 지우고 입력 칸으로 돌아간다.
 function reset() {
   generation++
   busy.value = false

@@ -1,4 +1,5 @@
 <script setup>
+// 승인 대기·거절 회원에게 본문 대신 보이는 안내. '상태 다시 확인'은 GET /api/auth/me 를 부른다.
 import { ref } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 
@@ -6,6 +7,7 @@ const { currentUser, refreshMember } = useAuth()
 const checking = ref(false)
 const failed = ref('')
 
+// 승인 상태를 서버에서 다시 읽는다. 실패하면 문구를 보인다.
 async function check() {
   checking.value = true
   failed.value = ''
