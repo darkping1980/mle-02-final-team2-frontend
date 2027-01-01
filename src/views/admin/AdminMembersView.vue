@@ -5,16 +5,24 @@ import { actionsFor, FILTERS, statusLabel } from '@/auth/memberList'
 import { useAdminMembers } from '@/composables/useAdminMembers'
 import { useAuth } from '@/composables/useAuth'
 
+// currentUser: 로그인한 관리자
 const { currentUser } = useAuth()
+// filter: 고른 상태 필터. members: 전체 회원. visible: 필터에 맞는 회원(둘 중 하나가 바뀌면 다시 계산)
+// loading: 목록을 받는 중. busy: 승인·거절을 보내는 중. errorMessage / doneMessage: 알림 문구
 const { filter, members, loading, busy, errorMessage, doneMessage, ...list } = useAdminMembers()
 const { visible, emptyText, count, load, change } = list
+// pending: 확인 창에 띄운 회원과 처리(승인·거절). 버튼을 누를 때 바뀐다.
+// dialog: 확인 창 요소
 // 확인 창에서 처리하려는 회원과 처리
 const pending = ref(null)
 const dialog = ref(null)
 
+// 날짜를 한국식 글로 바꾼다. 없으면 '-'
 const formatDate = (value) => (value ? new Date(value).toLocaleString('ko-KR') : '-')
+// 목록의 회원이 나인지
 const isMe = (member) => member.mbrId === currentUser.value?.mbrId
 
+// 표의 승인·거절 버튼을 누르면 확인 창을 연다.
 // 처리는 확인 창을 거친다.
 async function ask(member, item) {
   pending.value = { member, ...item }
@@ -23,6 +31,7 @@ async function ask(member, item) {
   dialog.value.showModal()
 }
 
+// 확인 창에서 승인·거절을 누르면 창을 닫고 서버에 보낸다.
 // 확인 창을 닫고 처리한다.
 async function confirm() {
   const chosen = pending.value
@@ -30,6 +39,7 @@ async function confirm() {
   await change(chosen)
 }
 
+// 화면이 처음 그려진 뒤 목록을 받는다.
 onMounted(load)
 </script>
 
@@ -40,6 +50,7 @@ onMounted(load)
       <button type="button" :disabled="loading || busy" @click="load">새로 고침</button>
     </div>
 
+    <!-- 상태 필터 버튼. 누르면 아래 표가 바뀐다. -->
     <div class="filters" role="group" aria-label="상태 필터">
       <button
         v-for="item in FILTERS"
@@ -53,12 +64,14 @@ onMounted(load)
       </button>
     </div>
 
+    <!-- 처리 결과와 오류 알림 -->
     <p v-if="doneMessage" role="status" class="done">{{ doneMessage }}</p>
     <div v-if="errorMessage" role="alert" class="error">
       <span>{{ errorMessage }}</span>
       <button type="button" @click="load">다시 시도</button>
     </div>
 
+    <!-- 처음 불러오는 중이면 자리 표시, 해당 회원이 없으면 안내, 있으면 표 -->
     <div v-if="loading && !members.length" class="skeleton" aria-label="불러오는 중">
       <span v-for="n in 3" :key="n"></span>
     </div>
@@ -104,6 +117,7 @@ onMounted(load)
       </tbody>
     </table>
 
+    <!-- 승인·거절 전에 한 번 더 묻는 창 -->
     <dialog ref="dialog" aria-labelledby="confirm-title">
       <template v-if="pending">
         <h2 id="confirm-title">회원을 {{ pending.label }}할까요?</h2>

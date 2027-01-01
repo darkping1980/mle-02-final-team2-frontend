@@ -9,12 +9,15 @@ const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
 const isConfigured = Boolean(clientId && import.meta.env.VITE_API_BASE_URL)
 const { login } = useAuth()
 
+// container: 구글이 버튼을 그려 넣는 빈 칸
+// errorMessage: 실패 문구. 로그인을 다시 시도하면 비운다.
 const container = ref(null)
 const errorMessage = ref('')
 const pending = ref(false) // 구글 인증 뒤 백엔드 응답을 기다리는 중
+// 버튼 스크립트를 받는 동안 화면에서 사라졌는지. 사라졌으면 그리지 않는다.
 let unmounted = false
 
-// Google 버튼을 그린다.
+// 구글 스크립트를 받아 container 에 버튼을 그린다. 화면이 처음 그려질 때 실행된다.
 async function renderButton() {
   try {
     const google = await loadGoogleIdentity()
@@ -32,7 +35,7 @@ async function renderButton() {
   }
 }
 
-// 구글이 준 ID 토큰으로 로그인한다. 처리 중에는 다시 보내지 않는다.
+// 사용자가 구글 계정을 고르면 실행된다. 받은 ID 토큰으로 로그인하고, 처리 중에는 다시 보내지 않는다.
 async function signIn(idToken) {
   if (pending.value) return
   errorMessage.value = ''
@@ -47,10 +50,12 @@ async function signIn(idToken) {
   }
 }
 
+// 화면이 처음 그려진 뒤 한 번. 설정값이 있을 때만 구글 버튼을 그린다.
 onMounted(() => {
   if (isConfigured) renderButton()
 })
 
+// 화면에서 사라지기 직전에 표시해 둔다.
 onBeforeUnmount(() => {
   unmounted = true
 })
@@ -58,6 +63,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="google-login">
+    <!-- 실패 문구와 '로그인 중' 표시는 해당할 때만 보인다. -->
     <span v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</span>
     <span v-if="pending" class="pending" role="status">로그인 중…</span>
     <!-- 그려 둔 Google 버튼을 버리지 않도록 숨기기만 한다. -->
