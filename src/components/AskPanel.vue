@@ -17,12 +17,16 @@ onMounted(loadSources)
 
 // 새 질문이나 답이 생기면 그 대화가 보이게 옮긴다. 긴 답변은 처음부터 읽도록 위쪽에 맞춘다.
 watch(
-  () => [messages.value.length, messages.value.at(-1)?.result, messages.value.at(-1)?.error],
+  () => {
+    const last = messages.value.at(-1)
+    return [messages.value.length, last?.result, last?.error]
+  },
   () => {
     const latest = list.value?.lastElementChild
+    const hasResult = messages.value.at(-1)?.result
     latest?.scrollIntoView({
       behavior: 'smooth',
-      block: messages.value.at(-1)?.result ? 'start' : 'nearest',
+      block: hasResult ? 'start' : 'nearest',
     })
   },
   { flush: 'post' },

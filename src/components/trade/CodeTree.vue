@@ -14,30 +14,36 @@ const emit = defineEmits(['submit'])
 const uid = useId()
 const query = ref('')
 // 다시 고를 때는 앞에서 고른 번호가 체크된 채로 연다.
-const selected = reactive(
-  Object.fromEntries(
-    props.tree.items.filter((item) => item.selected).map((item) => [item.id, item.selected]),
-  ),
-)
-const opened = reactive(
-  Object.fromEntries(
-    props.tree.items.map((item) => [item.id, initialOpen(item.nodes, item.selected)]),
-  ),
-)
+const selectedItems = props.tree.items.filter((item) => item.selected)
+const selectedPairs = selectedItems.map((item) => [item.id, item.selected])
+// { 물품 id: 고른 번호 }
+const selected = reactive(Object.fromEntries(selectedPairs))
+
+const openedPairs = props.tree.items.map((item) => [
+  item.id,
+  initialOpen(item.nodes, item.selected),
+])
+// { 물품 id: 펼친 노드 key 의 Set }
+const opened = reactive(Object.fromEntries(openedPairs))
 
 // 검색 중에는 찾은 가지를 펼쳐 보이고, 지우면 사용자가 펼쳐 둔 상태로 돌아간다.
-const views = computed(() =>
-  props.tree.items.map((item) => {
-    const found = searchTree(item.nodes, query.value)
-    return {
-      ...item,
-      visible: found?.visible ?? null,
-      openKeys: found ? new Set([...found.open, ...opened[item.id]]) : opened[item.id],
-      roots: found ? item.nodes.filter((node) => found.visible.has(node.key)) : item.nodes,
-      path: findPath(item.nodes, selected[item.id]),
-    }
-  }),
-)
+// 물품 하나를 화면에 그릴 모양으로 바꾼다.
+function toView(item) {
+  // 검색어가 없으면 found 는 null
+  const found = searchTree(item.nodes, query.value)
+  let visible = null
+  let openKeys = opened[item.id]
+  let roots = item.nodes
+  if (found) {
+    visible = found.visible
+    openKeys = new Set([...found.open, ...opened[item.id]])
+    roots = item.nodes.filter((node) => found.visible.has(node.key))
+  }
+  const path = findPath(item.nodes, selected[item.id])
+  return { ...item, visible, openKeys, roots, path }
+}
+
+const views = computed(() => props.tree.items.map(toView))
 const isReady = computed(() => isSelectionComplete(props.tree.items, selected))
 
 function toggle(itemId, key) {

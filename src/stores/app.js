@@ -10,7 +10,8 @@ export const useAppStore = defineStore('app', () => {
   async function checkBackend() {
     try {
       const body = await getHealth()
-      backendStatus.value = body?.status === 'UP' ? '연결됨' : '응답 이상'
+      const isUp = body?.status === 'UP'
+      backendStatus.value = isUp ? '연결됨' : '응답 이상'
     } catch {
       backendStatus.value = '연결 안 됨'
     }

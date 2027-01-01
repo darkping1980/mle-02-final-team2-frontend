@@ -21,7 +21,11 @@ export function findPath(nodes, pick) {
 
 /** 노드 아래에서 고를 수 있는 번호의 수. 고를 수 있는 노드 안쪽은 세지 않는다. */
 export function countPicks(node) {
-  return node.children.reduce((sum, child) => sum + (child.pick ? 1 : countPicks(child)), 0)
+  let count = 0
+  for (const child of node.children) {
+    count += child.pick ? 1 : countPicks(child)
+  }
+  return count
 }
 
 /** 처음에 펼쳐 둘 노드: 류(최상위) 전부와, 이미 고른 번호까지의 길. */
@@ -61,8 +65,8 @@ export function searchTree(nodes, query) {
 
 /** 고를 번호가 있는 물품을 모두 골랐는지. 하나도 고를 것이 없으면 false. */
 export function isSelectionComplete(items, selected) {
-  const pickable = items.filter((item) =>
-    item.nodes.some((node) => countPicks(node) > 0 || node.pick),
-  )
+  // 노드 자신이나 그 아래에 고를 번호가 있는가
+  const hasPick = (node) => countPicks(node) > 0 || node.pick
+  const pickable = items.filter((item) => item.nodes.some(hasPick))
   return pickable.length > 0 && pickable.every((item) => Boolean(selected[item.id]))
 }

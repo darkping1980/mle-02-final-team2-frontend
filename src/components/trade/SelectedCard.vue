@@ -11,13 +11,19 @@ const props = defineProps({
 
 const path = computed(() => findPath(props.item.nodes, props.review.code))
 const picked = computed(() => path.value.at(-1))
-const alternatives = computed(() => (props.review.alternatives ?? []).map(formatCode).join(', '))
+// 트리에서 찾은 번호. 없으면 검토 결과의 숫자를 같은 모양으로 바꿔 쓴다.
+const pickedCode = computed(() => picked.value?.code ?? formatCode(props.review.code))
+const alternatives = computed(() => {
+  const codes = props.review.alternatives ?? []
+  const formatted = codes.map(formatCode)
+  return formatted.join(', ')
+})
 </script>
 
 <template>
   <article class="card">
     <p class="title">{{ item.name }} · 고르신 번호</p>
-    <h3>{{ picked?.code ?? formatCode(review.code) }} {{ picked?.label }}</h3>
+    <h3>{{ pickedCode }} {{ picked?.label }}</h3>
 
     <p class="caption">선택한 품목분류 경로</p>
     <ol class="path">

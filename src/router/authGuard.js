@@ -6,15 +6,18 @@
 export function createAuthGuard(getSession, resolveAdmin, resolveOtp) {
   return async (to) => {
     const records = to.matched || []
-    const adminOnly = records.some((record) => record.meta?.requiresAdmin)
-    if (!adminOnly && !records.some((record) => record.meta?.requiresAuth)) return true
+    // 이동할 경로 중 하나라도 meta 에 그 표시가 있는가
+    const needs = (flag) => records.some((record) => record.meta?.[flag])
+    const adminOnly = needs('requiresAdmin')
+    if (!adminOnly && !needs('requiresAuth')) return true
     try {
       const session = getSession()
       if (session) {
         if (!adminOnly) return true
         if (resolveAdmin && (await resolveAdmin(session)) === true) {
-          if (!records.some((record) => record.meta?.requiresOtp)) return true
-          return (await resolveOtp?.()) === true ? true : { name: 'AdminOtp' }
+          if (!needs('requiresOtp')) return true
+          const verified = await resolveOtp?.()
+          return verified === true ? true : { name: 'AdminOtp' }
         }
       }
     } catch {

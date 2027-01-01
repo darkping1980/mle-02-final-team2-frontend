@@ -17,11 +17,15 @@ const isPhone = window.matchMedia('(pointer: coarse)').matches
 const isDragging = ref(false)
 const isFull = computed(() => photos.value.length >= MAX_PHOTOS)
 const hasUnread = computed(() => photos.value.some((photo) => !photo.result))
-const unreadable = computed(() =>
-  photos.value
-    .map((photo, index) => (photo.result?.photoKind === 'UNREADABLE' ? index + 1 : 0))
-    .filter(Boolean),
-)
+// 알아보지 못한 사진의 번호(1부터)
+const unreadable = computed(() => {
+  const numbers = photos.value.map((photo, index) => {
+    const isUnreadable = photo.result?.photoKind === 'UNREADABLE'
+    return isUnreadable ? index + 1 : 0
+  })
+  // 0 은 버린다.
+  return numbers.filter(Boolean)
+})
 
 // 같은 파일을 다시 고를 수 있게 입력 값을 비운다.
 function onPick(event) {

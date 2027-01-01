@@ -9,8 +9,10 @@ export const FILTERS = [
 ]
 
 // 승인 상태 코드의 한글 이름. 모르는 값은 그대로 둔다.
-export const statusLabel = (status) =>
-  FILTERS.find((filter) => filter.value && filter.value === status)?.label ?? status
+export const statusLabel = (status) => {
+  const found = FILTERS.find((filter) => filter.value && filter.value === status)
+  return found?.label ?? status
+}
 
 // status 가 비면 전체, 아니면 그 상태의 회원만
 export const filterMembers = (members, status) =>
