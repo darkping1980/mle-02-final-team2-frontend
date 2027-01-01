@@ -1,6 +1,7 @@
 <script setup>
-// 품목분류 질문 화면의 틀: 안내 문구, 대화 목록, 입력창. 대화 상태와 API 호출은 useTradeChat 이 맡는다.
+// 품목분류 질문 화면의 틀: 안내 문구, 대화 목록, 사진으로 묻기, 입력창. 대화 상태와 API 호출은 useTradeChat 이 맡는다.
 import { onMounted, ref, watch } from 'vue'
+import PhotoPanel from '@/components/photo/PhotoPanel.vue'
 import ProgressSteps from '@/components/trade/ProgressSteps.vue'
 import TradeAnswer from '@/components/trade/TradeAnswer.vue'
 import { useTradeChat } from '@/composables/useTradeChat'
@@ -9,8 +10,8 @@ const MAX_LENGTH = 500
 const draft = ref('')
 const list = ref(null)
 const input = ref(null)
-const { messages, sources, busy, ask, chooseFact, chooseCode, chooseCodes, reset, loadSources } =
-  useTradeChat()
+const { messages, sources, busy, ask, askNew, ...chat } = useTradeChat()
+const { chooseFact, chooseCode, chooseCodes, reset, loadSources } = chat
 
 onMounted(loadSources)
 
@@ -97,6 +98,8 @@ function clear() {
       </ul>
     </details>
 
+    <PhotoPanel :disabled="busy" @ask="askNew" />
+
     <form class="composer" @submit.prevent="submit">
       <label class="sr-only" for="ask-input">질문</label>
       <textarea
@@ -114,6 +117,7 @@ function clear() {
         <button type="submit" class="send" :disabled="busy || !draft.trim()">질문하기</button>
       </div>
     </form>
+    <p class="voice-tip">핸드폰에서는 키보드 마이크로 말해도 돼요</p>
   </section>
 </template>
 
@@ -199,6 +203,12 @@ button {
 
 .sources {
   margin: 12px 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.voice-tip {
+  margin: 6px 0 0;
   color: #64748b;
   font-size: 0.85rem;
 }
