@@ -1,6 +1,7 @@
 // 품목분류 대화의 상태와 전송 흐름. 답변은 작업을 접수한 뒤 끝날 때까지 확인한다.
 import { onUnmounted, ref } from 'vue'
 import requestClient from '@/composables/requestClient'
+import { findPath } from '@/composables/codeTree'
 import { errorText, runTradeJob } from '@/composables/tradeJob'
 
 /**
@@ -29,6 +30,8 @@ export function useTradeChat() {
       question: label,
       progress: [],
       startedAt: Date.now(),
+      // 번호를 골라 만든 답이면 트리를 보여 준 앞 작업. 다시 고를 때 이 작업에 이어 붙인다.
+      sourceJobId: payload.selectedCodes ? payload.previousJobId : null,
       result: null,
       error: '',
     })
@@ -68,6 +71,16 @@ export function useTradeChat() {
     })
   }
 
+  // 트리에서 고른 번호들을 보낸다. 이미 검토한 답에서 다시 고르면 처음 트리를 만든 작업에 이어 붙인다.
+  function chooseCodes(message, selectedCodes) {
+    const label = message.result.tree.items
+      .filter((item) => selectedCodes[item.id])
+      .map((item) => `${item.name}: ${findPath(item.nodes, selectedCodes[item.id]).at(-1)?.code}`)
+      .join(', ')
+    const source = message.result.reviews?.length ? message.sourceJobId : message.jobId
+    send(label, { previousJobId: source, selectedCodes })
+  }
+
   // 대화를 지우고 처음 상태로 돌린다.
   function reset() {
     generation++
@@ -85,5 +98,5 @@ export function useTradeChat() {
     }
   }
 
-  return { messages, sources, busy, ask, chooseFact, chooseCode, reset, loadSources }
+  return { messages, sources, busy, ask, chooseFact, chooseCode, chooseCodes, reset, loadSources }
 }

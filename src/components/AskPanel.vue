@@ -9,7 +9,8 @@ const MAX_LENGTH = 500
 const draft = ref('')
 const list = ref(null)
 const input = ref(null)
-const { messages, sources, busy, ask, chooseFact, chooseCode, reset, loadSources } = useTradeChat()
+const { messages, sources, busy, ask, chooseFact, chooseCode, chooseCodes, reset, loadSources } =
+  useTradeChat()
 
 onMounted(loadSources)
 
@@ -79,8 +80,10 @@ function clear() {
           v-else
           :result="message.result"
           :disabled="!canChoose(message)"
+          :can-reselect="Boolean(message.sourceJobId)"
           @choose-fact="(fact) => chooseFact(message, fact)"
           @choose-code="(item, option) => chooseCode(message, item, option)"
+          @choose-codes="(selected) => chooseCodes(message, selected)"
         />
       </li>
     </ol>
