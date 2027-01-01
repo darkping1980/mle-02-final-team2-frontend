@@ -1,3 +1,4 @@
+// 토큰 보관소(tokenStore) 테스트
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { authorizationHeader, clearSession, getSession, onSessionChange, saveSession, useStorage } from '../src/auth/tokenStore.js'

@@ -1,3 +1,4 @@
+// 회원 관리 화면의 표시 규칙(memberList) 테스트
 import assert from 'node:assert/strict'
 import test from 'node:test'
 

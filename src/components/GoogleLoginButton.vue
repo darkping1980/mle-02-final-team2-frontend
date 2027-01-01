@@ -1,4 +1,5 @@
 <script setup>
+// 머리글의 구글 로그인 버튼. 설정값이 없으면 비활성 버튼을 보인다.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { loadGoogleIdentity } from '@/auth/googleIdentity'
 import { useAuth } from '@/composables/useAuth'
@@ -31,6 +32,7 @@ async function renderButton() {
   }
 }
 
+// 구글이 준 ID 토큰으로 로그인한다. 처리 중에는 다시 보내지 않는다.
 async function signIn(idToken) {
   if (pending.value) return
   errorMessage.value = ''
