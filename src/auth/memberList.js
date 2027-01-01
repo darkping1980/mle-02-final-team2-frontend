@@ -19,6 +19,7 @@ export const filterMembers = (members, status) =>
   status ? members.filter((member) => member.aprvStatusCd === status) : members
 
 /** 지금 할 수 있는 처리. 관리자 계정은 서버 설정이 기준이라 화면에서 바꾸지 않는다. */
+// 회원 표의 각 줄에 어떤 버튼을 보일지 정한다.
 export function actionsFor(member) {
   if (member.roleCd === 'ADMIN') return []
   return [

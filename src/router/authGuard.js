@@ -3,6 +3,7 @@
 // resolveOtp 는 meta.requiresOtp 화면에서 OTP 확인 여부를 판정한다. 확인 전이면 OTP 화면으로 보낸다.
 // 화면 보호는 안내용이다. 데이터 접근은 백엔드가 토큰으로 막는다.
 /** 라우터 이동 전 검사를 만든다. 열 수 있으면 true, 아니면 이동할 곳(또는 false)을 돌려준다. */
+// 주소가 바뀔 때마다 실행된다.
 export function createAuthGuard(getSession, resolveAdmin, resolveOtp) {
   return async (to) => {
     const records = to.matched || []

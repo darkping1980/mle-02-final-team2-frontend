@@ -11,14 +11,18 @@ import { FILTERS, filterMembers } from '@/auth/memberList'
 export function useAdminMembers() {
   const router = useRouter()
 
+  // filter: 고른 상태. 필터 버튼을 누르면 바뀐다.
   const filter = ref('PENDING')
   // 건수를 함께 보여 주려고 전체를 한 번 받아 화면에서 나눈다.
   const members = ref([])
+  // loading: 목록을 받는 중. busy: 승인·거절을 보내는 중. 두 메시지는 요청 결과에 따라 바뀐다.
   const loading = ref(false)
   const busy = ref(false)
   const errorMessage = ref('')
   const doneMessage = ref('')
 
+  // visible: 지금 필터의 회원. emptyText: 비었을 때 문구. count: 상태별 인원
+  // filter 나 members 가 바뀌면 다시 계산된다.
   const visible = computed(() => filterMembers(members.value, filter.value))
   const emptyText = computed(() => FILTERS.find((item) => item.value === filter.value).empty)
   const count = (status) => filterMembers(members.value, status).length

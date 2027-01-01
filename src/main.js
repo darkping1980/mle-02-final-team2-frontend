@@ -1,3 +1,4 @@
+// 앱이 처음 열릴 때 한 번 실행된다. 공통 CSS 는 여기에서만 가져온다.
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
