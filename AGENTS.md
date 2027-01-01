@@ -17,7 +17,7 @@ MLE 2기 최종 프로젝트 2팀의 웹 서비스다. 주제별 기능은 아�
 - Vue 3, Vite, Vue Router, Pinia, SCSS. 테스트는 `node --test`. Node `^20.19.0` 또는 `>=22.12.0`.
 - `.env.example` 을 `.env.local` 로 복사해 채운 뒤 `npm install`, `npm run dev` → `http://localhost:5173`
 - `npm test`, `npm run build`, `npm run format`
-- 백엔드 호출은 `src/composables/requestClient.js` 를 쓴다.
+- 백엔드 호출은 `src/api/requestClient.js` 를 쓴다.
 - 화면은 정적 import 한다. 빌드 난독화가 지연 로딩 파일을 누락시키는 문제가 있다.
 
 ## 인증 구조

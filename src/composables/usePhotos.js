@@ -1,9 +1,9 @@
 // 고른 사진의 상태와 읽기 흐름. 사진은 한 장씩 차례로 보내고 서버에 남기지 않는다.
 import { computed, onUnmounted, ref } from 'vue'
-import requestClient from '@/composables/requestClient'
-import { mergeFields, pickPhotos } from '@/composables/photo'
-import { shrinkPhoto } from '@/composables/shrinkPhoto'
-import { errorText } from '@/composables/tradeJob'
+import requestClient from '@/api/requestClient'
+import { mergeFields, pickPhotos } from '@/utils/photo'
+import { shrinkPhoto } from '@/utils/shrinkPhoto'
+import { errorText } from '@/api/tradeJob'
 
 const UNSUPPORTED = '이 사진은 브라우저가 열 수 없어요. JPG 로 바꿔 올려 주세요.'
 

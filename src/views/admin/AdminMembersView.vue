@@ -3,7 +3,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { actionsFor, FILTERS, filterMembers, statusLabel } from '@/auth/memberList'
-import requestClient from '@/composables/requestClient'
+import requestClient from '@/api/requestClient'
 import { useAuth } from '@/composables/useAuth'
 
 const { currentUser } = useAuth()

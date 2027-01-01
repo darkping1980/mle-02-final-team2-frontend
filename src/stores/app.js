@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import requestClient from '@/composables/requestClient'
+import requestClient from '@/api/requestClient'
 
 // 전역 상태 예시: 백엔드 연결 상태. 도메인 store 는 이 폴더에 추가한다.
 export const useAppStore = defineStore('app', () => {

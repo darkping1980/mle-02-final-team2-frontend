@@ -3,7 +3,7 @@
 // props: node, group(라디오 묶음 이름), selected(고른 번호), openKeys, visible(검색 중 보일 노드), disabled
 // 이벤트: toggle(노드 key), select(번호)
 import { computed } from 'vue'
-import { countPicks } from '@/composables/codeTree'
+import { countPicks } from '@/utils/codeTree'
 
 const props = defineProps({
   node: { type: Object, required: true },

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { errorText, followUps, runTradeJob } from '../src/composables/tradeJob.js'
+import { errorText, followUps, runTradeJob } from '../src/api/tradeJob.js'
 
 const noWait = { wait: async () => {} }
 

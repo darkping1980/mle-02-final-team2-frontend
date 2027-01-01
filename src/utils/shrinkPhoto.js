@@ -1,5 +1,5 @@
 // 브라우저에서 사진을 돌리고 줄여 JPEG 로 다시 저장한다. 다시 그리므로 위치 정보(EXIF)가 남지 않는다.
-import { MAX_BYTES, MAX_SIDE, targetSize } from '@/composables/photo'
+import { MAX_BYTES, MAX_SIDE, targetSize } from '@/utils/photo'
 
 const QUALITIES = [0.85, 0.75, 0.65, 0.5]
 

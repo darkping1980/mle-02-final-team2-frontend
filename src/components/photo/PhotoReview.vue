@@ -1,7 +1,7 @@
 <script setup>
 // 사진에서 읽은 항목을 확인·수정한다. props: values(항목별 {value, isGuess}), disabled. 이벤트: ask(질문 글)
 import { computed } from 'vue'
-import { composeQuestion, FIELDS, MAX_VALUE, missingLabels } from '@/composables/photo'
+import { composeQuestion, FIELDS, MAX_VALUE, missingLabels } from '@/utils/photo'
 
 const props = defineProps({
   values: { type: Object, required: true },
