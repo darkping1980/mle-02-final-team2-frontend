@@ -12,6 +12,7 @@ export function isEnvelope(body) {
 }
 
 /** 성공 응답에서 화면이 쓸 데이터를 꺼낸다. */
+// 모든 백엔드 응답이 여기를 지난다(requestClient).
 export function unwrapData(body) {
   if (!isEnvelope(body)) return body
   if (body.status === 'ERROR') throw toApiError(body)

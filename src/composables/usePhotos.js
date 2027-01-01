@@ -1,9 +1,9 @@
 // 고른 사진의 상태와 읽기 흐름. 사진은 한 장씩 차례로 보내고 서버에 남기지 않는다.
 import { computed, onUnmounted, ref } from 'vue'
-import requestClient from '@/composables/requestClient'
-import { mergeFields, pickPhotos } from '@/composables/photo'
-import { shrinkPhoto } from '@/composables/shrinkPhoto'
-import { errorText } from '@/composables/tradeJob'
+import { readPhoto } from '@/api/trade'
+import { mergeFields, pickPhotos } from '@/utils/photo'
+import { shrinkPhoto } from '@/utils/shrinkPhoto'
+import { errorText } from '@/api/tradeJob'
 
 const UNSUPPORTED = '이 사진은 브라우저가 열 수 없어요. JPG 로 바꿔 올려 주세요.'
 
@@ -12,6 +12,7 @@ const UNSUPPORTED = '이 사진은 브라우저가 열 수 없어요. JPG 로 �
  * 부르는 API: POST /api/trade/photos (본문은 JPEG 한 장)
  */
 export function usePhotos() {
+  // 사진 한 장은 {id, file, url, rotation, result}. 읽으면 result 가 채워진다.
   const photos = ref([])
   // 읽는 중인 순번. 0 이면 읽고 있지 않다.
   const readingNo = ref(0)
@@ -21,8 +22,10 @@ export function usePhotos() {
   const values = ref(null)
   let nextId = 0
 
+  // 읽는 중인지. readingNo 가 바뀌면 다시 계산된다.
   const isReading = computed(() => readingNo.value > 0)
 
+  // 화면에서 사라질 때 미리보기용 임시 주소를 정리한다.
   onUnmounted(() => photos.value.forEach((photo) => URL.revokeObjectURL(photo.url)))
 
   // 남은 자리만큼 사진을 더한다.
@@ -40,6 +43,7 @@ export function usePhotos() {
     error.value = ''
   }
 
+  // '지우기' 버튼을 누르면 실행된다. 읽은 결과도 다시 만들어야 해서 values 를 비운다.
   function remove(photo) {
     URL.revokeObjectURL(photo.url)
     photos.value = photos.value.filter((each) => each.id !== photo.id)
@@ -69,7 +73,7 @@ export function usePhotos() {
         break
       }
       try {
-        photo.result = await requestClient.post('/api/trade/photos', blob)
+        photo.result = await readPhoto(blob)
       } catch (failure) {
         error.value = `${readingNo.value}번 사진: ${errorText(failure)}`
         break
@@ -79,6 +83,7 @@ export function usePhotos() {
     if (!error.value) values.value = mergeFields(photos.value.map((photo) => photo.result))
   }
 
+  // 질문을 보낸 뒤 사진과 결과를 모두 비운다.
   function clear() {
     photos.value.forEach((photo) => URL.revokeObjectURL(photo.url))
     photos.value = []

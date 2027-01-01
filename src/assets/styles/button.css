@@ -1,0 +1,8 @@
+/* 테두리만 있는 기본 버튼. 머리글, 승인 안내, 로그인 자리에서 같이 쓴다. */
+.btn {
+  padding: 8px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}

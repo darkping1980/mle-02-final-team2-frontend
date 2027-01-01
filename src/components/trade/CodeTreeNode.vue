@@ -3,8 +3,10 @@
 // props: node, group(라디오 묶음 이름), selected(고른 번호), openKeys, visible(검색 중 보일 노드), disabled
 // 이벤트: toggle(노드 key), select(번호)
 import { computed } from 'vue'
-import { countPicks } from '@/composables/codeTree'
+import { countPicks } from '@/utils/codeTree'
 
+// node: 이 줄의 내용. group: 라디오 묶음 이름. selected: 고른 번호
+// openKeys: 펼친 줄들. visible: 검색 중에 보일 줄들(검색 중이 아니면 null)
 const props = defineProps({
   node: { type: Object, required: true },
   group: { type: String, required: true },
@@ -13,8 +15,11 @@ const props = defineProps({
   visible: { type: Set, default: null },
   disabled: { type: Boolean, default: false },
 })
+// toggle: 펼치기·접기를, select: 번호 선택을 위(CodeTree)로 알린다.
 const emit = defineEmits(['toggle', 'select'])
 
+// isFoldable: 펼칠 내용이 있는지. isOpen: 지금 펼쳤는지
+// below: 아래에 고를 수 있는 번호가 몇 개인지. children: 보여 줄 아래 줄
 const isFoldable = computed(() => props.node.children.length > 0 || props.node.hints.length > 0)
 const isOpen = computed(() => props.openKeys.has(props.node.key))
 const below = computed(() => countPicks(props.node))
@@ -27,7 +32,7 @@ const children = computed(() =>
 // 류 줄은 '제85류'를 이름 앞에 둔다.
 const isChapter = computed(() => props.node.key.startsWith('chapter:'))
 
-// 고를 수 있는 줄을 누르면 고르고, 아니면 펼치고 접는다.
+// 이름을 누르면 실행된다. 고를 수 있는 줄은 고르고, 아니면 펼치거나 접는다.
 function press() {
   if (!props.node.pick) {
     if (isFoldable.value) emit('toggle', props.node.key)
@@ -39,6 +44,7 @@ function press() {
 
 <template>
   <li>
+    <!-- 한 줄: 펼치기 버튼, 라디오, 이름과 번호. 고른 줄은 색을 칠한다. -->
     <div class="row" :class="{ picked: node.pick && node.pick === selected }">
       <button
         v-if="isFoldable"
@@ -74,6 +80,7 @@ function press() {
       </span>
     </div>
 
+    <!-- 펼쳤을 때만: 확인할 점과 아래 줄들(자기 자신을 다시 쓴다) -->
     <template v-if="isOpen">
       <p v-for="hint in node.hints" :key="hint" class="hint">확인할 점: {{ hint }}</p>
       <ul v-if="children.length">
@@ -94,132 +101,4 @@ function press() {
   </li>
 </template>
 
-<style scoped>
-/* 가지 선: 왼쪽 세로줄과 노드로 가는 가로줄 */
-li {
-  position: relative;
-  padding-left: 18px;
-}
-
-li::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 4px;
-  border-left: 1px solid #cbd5e1;
-}
-
-li::after {
-  content: '';
-  position: absolute;
-  top: 15px;
-  left: 4px;
-  width: 10px;
-  border-top: 1px solid #cbd5e1;
-}
-
-li:last-child::before {
-  bottom: auto;
-  height: 15px;
-}
-
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* 이름이 여러 줄이어도 버튼은 첫 줄에 둔다 (가지 선과 높이를 맞춤) */
-.row {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 3px 6px;
-  border-radius: 6px;
-}
-
-.row:hover {
-  background: #f1f5f9;
-}
-
-.row.picked {
-  background: #e0e7ff;
-}
-
-.row.picked .label,
-.heading .label {
-  font-weight: 700;
-}
-
-.fold,
-.fold-gap {
-  flex: none;
-  width: 22px;
-  height: 22px;
-}
-
-.fold {
-  padding: 0;
-  border: 1px solid #4338ca;
-  border-radius: 5px;
-  background: #fff;
-  color: #4338ca;
-  font: inherit;
-  line-height: 1;
-  cursor: pointer;
-}
-
-input {
-  flex: none;
-  margin: 5px 0 0;
-  accent-color: #4338ca;
-}
-
-.name {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 12px;
-  min-width: 0;
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.code {
-  color: #64748b;
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 류 줄: 번호를 이름 앞에 */
-.chapter .code {
-  order: -1;
-  font-weight: 700;
-}
-
-.more {
-  padding: 0 10px;
-  border: 1px solid #c7d2fe;
-  border-radius: 999px;
-  background: #fff;
-  color: #3730a3;
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.hint {
-  margin: 0;
-  padding: 1px 0 1px 34px;
-  color: #92400e;
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
-
-button:focus-visible {
-  outline: 2px solid #4338ca;
-  outline-offset: 2px;
-}
-</style>
+<style scoped lang="scss" src="./CodeTreeNode.scss"></style>

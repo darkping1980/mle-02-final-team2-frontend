@@ -1,0 +1,72 @@
+// TradeAnswer.vue 전용 스타일
+.trade-answer {
+  margin-top: 12px;
+}
+
+.notices {
+  margin: 0 0 8px;
+  color: var(--color-warning);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.notices summary {
+  cursor: pointer;
+}
+
+.notices ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.more {
+  margin-left: 4px;
+  text-decoration: underline;
+}
+
+.badge {
+  margin: 0 0 8px;
+  color: var(--color-text-sub);
+  font-size: 0.85rem;
+}
+
+.badge strong {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+/* 답변 본문: v-html 안의 요소라 :deep() 으로 꾸민다 */
+.markdown {
+  color: #334155;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.markdown :deep(h1),
+.markdown :deep(h2),
+.markdown :deep(h3) {
+  margin: 16px 0 8px;
+  font-size: 1.05rem;
+}
+
+.markdown :deep(p),
+.markdown :deep(ul),
+.markdown :deep(ol) {
+  margin: 8px 0;
+}
+
+.markdown :deep(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown :deep(th),
+.markdown :deep(td) {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  text-align: left;
+}

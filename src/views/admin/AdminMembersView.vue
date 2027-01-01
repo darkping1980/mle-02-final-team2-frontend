@@ -1,52 +1,27 @@
 <script setup>
-// 관리자의 회원 목록과 승인·거절 화면. GET /api/admin/members, POST .../approve·reject 를 부른다.
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { actionsFor, FILTERS, filterMembers, statusLabel } from '@/auth/memberList'
-import requestClient from '@/composables/requestClient'
+// 관리자의 회원 목록과 승인·거절 화면. 상태와 서버 요청은 useAdminMembers 가 맡는다.
+import { nextTick, onMounted, ref } from 'vue'
+import { actionsFor, FILTERS, statusLabel } from '@/auth/memberList'
+import { useAdminMembers } from '@/composables/useAdminMembers'
 import { useAuth } from '@/composables/useAuth'
 
+// currentUser: 로그인한 관리자
 const { currentUser } = useAuth()
-const router = useRouter()
-
-// 화면을 보는 중에 OTP 확인이 만료되거나 초기화되면 OTP 화면으로 보낸다.
-function showError(error) {
-  if (error.code?.startsWith('OTP_')) return router.replace({ name: 'AdminOtp' })
-  errorMessage.value = error.message
-}
-
-const filter = ref('PENDING')
-// 건수를 함께 보여 주려고 전체를 한 번 받아 화면에서 나눈다.
-const members = ref([])
-const loading = ref(false)
-const busy = ref(false)
-const errorMessage = ref('')
-const doneMessage = ref('')
+// filter: 고른 상태 필터. members: 전체 회원. visible: 필터에 맞는 회원(둘 중 하나가 바뀌면 다시 계산)
+// loading: 목록을 받는 중. busy: 승인·거절을 보내는 중. errorMessage / doneMessage: 알림 문구
+const { filter, members, loading, busy, errorMessage, doneMessage, ...list } = useAdminMembers()
+const { visible, emptyText, count, load, change } = list
+// pending: 확인 창에 띄운 회원과 처리(승인·거절). 버튼을 누를 때 바뀐다.
+// dialog: 확인 창 요소
 const pending = ref(null)
 const dialog = ref(null)
 
-const visible = computed(() => filterMembers(members.value, filter.value))
-const emptyText = computed(() => FILTERS.find((item) => item.value === filter.value).empty)
-const count = (status) => filterMembers(members.value, status).length
-
+// 날짜를 한국식 글로 바꾼다. 없으면 '-'
 const formatDate = (value) => (value ? new Date(value).toLocaleString('ko-KR') : '-')
+// 목록의 회원이 나인지
 const isMe = (member) => member.mbrId === currentUser.value?.mbrId
 
-// 전체 회원을 다시 읽는다. 실패하면 목록을 비우고 오류를 보인다.
-async function load() {
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    members.value = (await requestClient.get('/api/admin/members')) ?? []
-  } catch (error) {
-    members.value = []
-    showError(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-// 처리는 확인 창을 거친다.
+// 표의 승인·거절 버튼을 누르면 확인 창을 연다.
 async function ask(member, item) {
   pending.value = { member, ...item }
   doneMessage.value = ''
@@ -54,25 +29,14 @@ async function ask(member, item) {
   dialog.value.showModal()
 }
 
-// 확인 창에서 누른 처리를 서버에 보내고 목록을 다시 읽는다.
+// 확인 창에서 승인·거절을 누르면 창을 닫고 서버에 보낸다.
 async function confirm() {
-  const { member, action, label } = pending.value
+  const chosen = pending.value
   dialog.value.close()
-  busy.value = true
-  errorMessage.value = ''
-  try {
-    await requestClient.post(`/api/admin/members/${encodeURIComponent(member.mbrId)}/${action}`)
-    await load()
-    if (!errorMessage.value) {
-      doneMessage.value = `${member.mbrNm || member.eml} 님을 ${label}했습니다.`
-    }
-  } catch (error) {
-    showError(error)
-  } finally {
-    busy.value = false
-  }
+  await change(chosen)
 }
 
+// 화면이 처음 그려진 뒤 목록을 받는다.
 onMounted(load)
 </script>
 
@@ -83,6 +47,7 @@ onMounted(load)
       <button type="button" :disabled="loading || busy" @click="load">새로 고침</button>
     </div>
 
+    <!-- 상태 필터 버튼. 누르면 아래 표가 바뀐다. -->
     <div class="filters" role="group" aria-label="상태 필터">
       <button
         v-for="item in FILTERS"
@@ -96,12 +61,14 @@ onMounted(load)
       </button>
     </div>
 
+    <!-- 처리 결과와 오류 알림 -->
     <p v-if="doneMessage" role="status" class="done">{{ doneMessage }}</p>
     <div v-if="errorMessage" role="alert" class="error">
       <span>{{ errorMessage }}</span>
       <button type="button" @click="load">다시 시도</button>
     </div>
 
+    <!-- 처음 불러오는 중이면 자리 표시, 해당 회원이 없으면 안내, 있으면 표 -->
     <div v-if="loading && !members.length" class="skeleton" aria-label="불러오는 중">
       <span v-for="n in 3" :key="n"></span>
     </div>
@@ -147,6 +114,7 @@ onMounted(load)
       </tbody>
     </table>
 
+    <!-- 승인·거절 전에 한 번 더 묻는 창 -->
     <dialog ref="dialog" aria-labelledby="confirm-title">
       <template v-if="pending">
         <h2 id="confirm-title">회원을 {{ pending.label }}할까요?</h2>
@@ -166,192 +134,4 @@ onMounted(load)
   </section>
 </template>
 
-<style scoped>
-.members {
-  text-align: left;
-}
-
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-button {
-  padding: 6px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-button:focus-visible {
-  outline: 2px solid #4338ca;
-  outline-offset: 2px;
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0;
-}
-
-.filters .active {
-  border-color: #4338ca;
-  background: #e0e7ff;
-  color: #3730a3;
-}
-
-.count {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 처리 결과, 오류, 빈 목록 */
-.done {
-  color: #166534;
-}
-
-.error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 12px 16px;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  background: #fef2f2;
-  color: #b91c1c;
-}
-
-.empty {
-  padding: 40px 0;
-  color: #64748b;
-  text-align: center;
-}
-
-.skeleton span {
-  display: block;
-  height: 40px;
-  margin-bottom: 8px;
-  border-radius: 6px;
-  background: #e2e8f0;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  padding: 10px 8px;
-  border-bottom: 1px solid #e0e7ff;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-tr.me {
-  background: #f5f3ff;
-}
-
-/* 상태 배지 */
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-.pending {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.approved {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.rejected {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.admin {
-  background: #e0e7ff;
-  color: #3730a3;
-}
-
-.act + .act {
-  margin-left: 6px;
-}
-
-.act.approve {
-  border-color: #166534;
-  color: #166534;
-}
-
-.act.reject {
-  border-color: #b91c1c;
-  color: #b91c1c;
-}
-
-.none {
-  color: #94a3b8;
-}
-
-/* 확인 창 */
-dialog {
-  max-width: 360px;
-  padding: 20px 24px;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-}
-
-dialog::backdrop {
-  background: rgb(15 23 42 / 40%);
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-/* 좁은 화면: 표를 카드로 보여 준다 */
-@media (max-width: 640px) {
-  thead {
-    display: none;
-  }
-
-  tr {
-    display: block;
-    margin-bottom: 12px;
-    padding: 8px 12px;
-    border: 1px solid #e0e7ff;
-    border-radius: 10px;
-  }
-
-  td {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 6px 0;
-    border: 0;
-  }
-
-  td::before {
-    content: attr(data-label);
-    color: #64748b;
-  }
-}
-</style>
+<style scoped lang="scss" src="./AdminMembersView.scss"></style>

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { renderMarkdown } from '../src/composables/markdown.js'
+import { renderMarkdown } from '../src/utils/markdown.js'
 
 test('제목과 표를 HTML 로 바꾼다', () => {
   const html = renderMarkdown('## 결과\n\n| 번호 | 품명 |\n|---|---|\n| 8518 | 이어폰 |')

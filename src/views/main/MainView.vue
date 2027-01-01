@@ -6,8 +6,10 @@ import { isApproved } from '@/auth/member'
 import { useAuth } from '@/composables/useAuth'
 import { useAppStore } from '@/stores/app'
 
+// app.backendStatus: 백엔드 연결 상태 문구. currentUser: 로그인한 회원 정보
 const app = useAppStore()
 const { currentUser } = useAuth()
+// 화면이 처음 그려진 뒤 백엔드 상태를 한 번 확인한다.
 onMounted(() => app.checkBackend())
 </script>
 

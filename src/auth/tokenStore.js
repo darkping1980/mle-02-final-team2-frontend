@@ -1,8 +1,10 @@
 // 백엔드가 발급한 인증 토큰 보관소.
 // sessionStorage 를 써서 탭을 닫으면 로그아웃되게 한다. 저장 값: { accessToken, expiresAt, member }
+// KEY: 저장 이름. listeners: 로그인 상태가 바뀔 때 알려 줄 함수들
 const KEY = 'team2.auth'
 const listeners = new Set()
 
+// storage: 저장 장소. timer: 만료 시각에 로그아웃하려고 걸어 둔 예약
 let storage = globalThis.sessionStorage
 let timer = null
 
@@ -12,9 +14,11 @@ export function useStorage(next) {
 }
 
 /** 만료되지 않은 로그인 정보. 없거나 만료됐으면 null. */
+// 로그인 상태가 필요할 때마다 읽는다.
 export function getSession(now = Date.now()) {
   try {
-    const session = JSON.parse(storage?.getItem(KEY) ?? 'null')
+    const saved = storage?.getItem(KEY) ?? 'null'
+    const session = JSON.parse(saved)
     if (session?.accessToken && session.expiresAt > now) return session
   } catch {
     // 읽을 수 없는 값은 로그인하지 않은 것으로 본다.
@@ -23,6 +27,7 @@ export function getSession(now = Date.now()) {
 }
 
 /** 로그인 응답을 저장하고 구독자에게 알린다. expiresIn(초)은 만료 시각(밀리초)으로 바꾼다. */
+// 로그인하거나 OTP 를 확인해 새 토큰을 받으면 실행된다.
 export function saveSession({ accessToken, expiresIn, member }) {
   const session = { accessToken, expiresAt: Date.now() + expiresIn * 1000, member }
   storage.setItem(KEY, JSON.stringify(session))
@@ -44,6 +49,7 @@ export function authorizationHeader() {
 }
 
 /** 로그아웃. 저장 값을 지우고 구독자에게 알린다. */
+// 로그아웃 버튼, 만료, 서버의 401 응답에서 실행된다.
 export function clearSession() {
   storage?.removeItem(KEY)
   notify()

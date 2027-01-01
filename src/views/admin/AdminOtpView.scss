@@ -1,0 +1,64 @@
+// AdminOtpView.vue 전용 스타일
+.otp {
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.secret {
+  overflow-wrap: anywhere;
+  color: var(--color-text-sub);
+  font-size: 0.9rem;
+}
+
+form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+input:not([type='checkbox']) {
+  width: 160px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  letter-spacing: 0.1em;
+}
+
+button {
+  padding: 8px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 복구 코드 목록 */
+.codes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  list-style: none;
+  font-family: monospace;
+}
+
+.codes + label {
+  display: block;
+  margin-bottom: 12px;
+}

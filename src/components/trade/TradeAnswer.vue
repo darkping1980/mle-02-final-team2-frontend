@@ -7,27 +7,40 @@ import CodeTree from '@/components/trade/CodeTree.vue'
 import EvidenceList from '@/components/trade/EvidenceList.vue'
 import FollowUpQuestions from '@/components/trade/FollowUpQuestions.vue'
 import SelectedCard from '@/components/trade/SelectedCard.vue'
-import { renderMarkdown } from '@/composables/markdown'
+import { renderMarkdown } from '@/utils/markdown'
 
+// result: 답변 하나. disabled: 버튼을 잠글지. canReselect: 앞에서 고른 번호를 바꿀 수 있는지
 const props = defineProps({
   result: { type: Object, required: true },
   disabled: { type: Boolean, default: false },
   canReselect: { type: Boolean, default: false },
 })
+// choose-fact, choose-code, choose-codes: 사용자가 고른 내용을 부모(AskPanel)에게 보낸다.
 defineEmits(['choose-fact', 'choose-code', 'choose-codes'])
 
+// body: 답변 본문을 HTML 로 바꾼 것. 아래 값들은 result 가 바뀌면 다시 계산된다.
 const body = computed(() => renderMarkdown(props.result.answer || props.result.reason))
 // 트리를 주지 않는 이전 AI 서버의 답은 번호 버튼으로 보인다.
-const tree = computed(() => (props.result.tree?.items?.length ? props.result.tree : null))
-const isAsking = computed(() => props.result.items?.some((item) => item.status === 'ASKING'))
-const cards = computed(() =>
-  (props.result.reviews ?? [])
-    .map((review) => ({
-      review,
-      item: tree.value?.items.find((item) => item.id === review.itemId),
-    }))
-    .filter((card) => card.item),
-)
+const tree = computed(() => {
+  const hasItems = props.result.tree?.items?.length
+  return hasItems ? props.result.tree : null
+})
+// isAsking: 번호를 더 골라야 하는 물품이 있는지
+const isAsking = computed(() => {
+  const items = props.result.items
+  return items?.some((item) => item.status === 'ASKING')
+})
+// cards: 검토 카드에 넣을 {검토 결과, 트리의 물품} 목록
+const cards = computed(() => {
+  const reviews = props.result.reviews ?? []
+  const paired = reviews.map((review) => {
+    const item = tree.value?.items.find((each) => each.id === review.itemId)
+    return { review, item }
+  })
+  // 트리에 없는 물품의 검토는 카드로 만들지 않는다.
+  return paired.filter((card) => card.item)
+})
+// '다시 고르기'로 트리를 열었는지. 버튼을 누를 때마다 바뀐다.
 const isReselecting = ref(false)
 </script>
 
@@ -49,12 +62,14 @@ const isReselecting = ref(false)
     <!-- markdown-it 이 원문의 HTML 을 글자로 바꾸므로 v-html 을 쓸 수 있다. -->
     <div class="markdown" v-html="body"></div>
 
+    <!-- 검토 결과가 있으면 카드로 보인다. -->
     <SelectedCard
       v-for="card in cards"
       :key="card.review.itemId"
       :review="card.review"
       :item="card.item"
     />
+    <!-- 카드가 있으면 '다시 고르기'를 눌렀을 때만, 없으면 골라야 할 때 바로 트리를 보인다. -->
     <template v-if="cards.length">
       <template v-if="canReselect">
         <button
@@ -80,12 +95,14 @@ const isReselecting = ref(false)
       @submit="$emit('choose-codes', $event)"
     />
 
+    <!-- 되묻는 질문이 있으면 답 버튼을 보인다. -->
     <FollowUpQuestions
       :result="result"
       :disabled="disabled"
       @choose="$emit('choose-fact', $event)"
     />
 
+    <!-- 트리가 없는 답(이전 AI 서버)은 번호 버튼으로 고른다. -->
     <template v-for="item in tree ? [] : result.items" :key="item.itemId">
       <div v-if="item.status === 'ASKING' && item.options.length" class="follow">
         <p>{{ item.name }}: 해당하는 번호를 고를 수 있습니다.</p>
@@ -102,82 +119,11 @@ const isReselecting = ref(false)
       </div>
     </template>
 
+    <!-- 근거가 있을 때만 -->
     <EvidenceList v-if="result.evidence?.length" :evidence="result.evidence" />
   </div>
 </template>
 
-<style scoped src="./choice.css"></style>
+<style scoped src="@/assets/styles/choice.css"></style>
 
-<style scoped>
-.trade-answer {
-  margin-top: 12px;
-}
-
-.notices {
-  margin: 0 0 8px;
-  color: #92400e;
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-
-.notices summary {
-  cursor: pointer;
-}
-
-.notices ul {
-  margin: 6px 0 0;
-  padding-left: 18px;
-}
-
-.more {
-  margin-left: 4px;
-  text-decoration: underline;
-}
-
-.badge {
-  margin: 0 0 8px;
-  color: #475569;
-  font-size: 0.85rem;
-}
-
-.badge strong {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #e0e7ff;
-  color: #3730a3;
-}
-
-/* 답변 본문: v-html 안의 요소라 :deep() 으로 꾸민다 */
-.markdown {
-  color: #334155;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.markdown :deep(h1),
-.markdown :deep(h2),
-.markdown :deep(h3) {
-  margin: 16px 0 8px;
-  font-size: 1.05rem;
-}
-
-.markdown :deep(p),
-.markdown :deep(ul),
-.markdown :deep(ol) {
-  margin: 8px 0;
-}
-
-.markdown :deep(table) {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-
-.markdown :deep(th),
-.markdown :deep(td) {
-  padding: 6px 10px;
-  border: 1px solid #cbd5e1;
-  text-align: left;
-}
-</style>
+<style scoped lang="scss" src="./TradeAnswer.scss"></style>

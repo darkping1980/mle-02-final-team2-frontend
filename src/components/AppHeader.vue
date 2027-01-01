@@ -4,49 +4,21 @@ import GoogleLoginButton from '@/components/GoogleLoginButton.vue'
 import { useAuth } from '@/composables/useAuth'
 import { isAdmin } from '@/auth/member'
 
+// currentUser: 로그인한 회원 정보(없으면 null). logout: 저장한 로그인을 지운다.
 const { currentUser, logout } = useAuth()
 </script>
 
 <template>
   <header class="header">
     <router-link to="/main" class="logo">MLE 2기 2팀</router-link>
+    <!-- 로그인했으면 이름과 로그아웃, 아니면 로그인 버튼 -->
     <div v-if="currentUser" class="user">
       <router-link v-if="isAdmin(currentUser)" to="/admin/members">회원 관리</router-link>
       <span>{{ currentUser.mbrNm || currentUser.eml }}</span>
-      <button type="button" @click="logout">로그아웃</button>
+      <button type="button" class="btn" @click="logout">로그아웃</button>
     </div>
     <GoogleLoginButton v-else />
   </header>
 </template>
 
-<style scoped>
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 40px;
-  background: #fff;
-  border-bottom: 2px solid #e0e7ff;
-}
-
-.logo {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #1e293b;
-  text-decoration: none;
-}
-
-.user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-button {
-  padding: 8px 16px;
-  border: 1px solid #dadce0;
-  border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
-}
-</style>
+<style scoped lang="scss" src="./AppHeader.scss"></style>

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { toApiError, unwrapData } from '../src/composables/apiEnvelope.js'
+import { toApiError, unwrapData } from '../src/api/apiEnvelope.js'
 
 const login = { accessToken: 'token', expiresIn: 3600, member: { mbrId: '1' } }
 

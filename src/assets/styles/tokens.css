@@ -1,0 +1,19 @@
+/* 여러 곳에서 같이 쓰는 색·간격·모서리. main.js 에서 한 번 가져온다. */
+:root {
+  --color-primary: #4338ca; /* 주 버튼, 초점 테두리 */
+  --color-primary-dark: #3730a3; /* 강조 글자, 마우스 올림 */
+  --color-primary-soft: #e0e7ff; /* 선택한 줄, 배지 바탕 */
+  --color-text: #1e293b; /* 본문 글자 */
+  --color-text-sub: #475569; /* 보조 글자 */
+  --color-text-muted: #64748b; /* 흐린 안내 글자 */
+  --color-border: #cbd5e1; /* 상자·입력 테두리 */
+  --color-line: #e2e8f0; /* 구분선, 비활성 바탕 */
+  --color-error: #b91c1c; /* 오류 */
+  --color-warning: #92400e; /* 주의 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+}

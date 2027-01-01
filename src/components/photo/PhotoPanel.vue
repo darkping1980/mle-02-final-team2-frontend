@@ -3,25 +3,36 @@
 // props: disabled(질문 진행 중). 이벤트: ask(질문 글). API 호출은 usePhotos 가 맡는다.
 import { computed, ref } from 'vue'
 import PhotoReview from '@/components/photo/PhotoReview.vue'
-import { MAX_PHOTOS } from '@/composables/photo'
+import { MAX_PHOTOS } from '@/utils/photo'
 import { usePhotos } from '@/composables/usePhotos'
 
+// disabled: 질문을 처리하는 중인지. 부모(AskPanel)가 넘긴다.
 defineProps({
   disabled: { type: Boolean, default: false },
 })
+// ask: 확인을 마친 질문 글을 부모에게 보낸다.
 const emit = defineEmits(['ask'])
 
+// photos: 고른 사진 목록. 더하기·지우기·읽기에 따라 바뀐다.
+// readingNo / readingTotal: 지금 읽는 순번과 전체 장수. error: 실패 문구
+// values: 읽은 항목. 모두 읽기 전에는 null
 const { photos, readingNo, readingTotal, isReading, error, values, ...actions } = usePhotos()
 // 손가락으로 누르는 기기에만 촬영 버튼을 보인다.
 const isPhone = window.matchMedia('(pointer: coarse)').matches
+// isDragging: 사진을 끌어와 위에 올려 둔 동안 true
 const isDragging = ref(false)
+// isFull: 최대 장수가 찼는지. hasUnread: 아직 읽지 않은 사진이 있는지
 const isFull = computed(() => photos.value.length >= MAX_PHOTOS)
 const hasUnread = computed(() => photos.value.some((photo) => !photo.result))
-const unreadable = computed(() =>
-  photos.value
-    .map((photo, index) => (photo.result?.photoKind === 'UNREADABLE' ? index + 1 : 0))
-    .filter(Boolean),
-)
+// 알아보지 못한 사진의 번호(1부터)
+const unreadable = computed(() => {
+  const numbers = photos.value.map((photo, index) => {
+    const isUnreadable = photo.result?.photoKind === 'UNREADABLE'
+    return isUnreadable ? index + 1 : 0
+  })
+  // 0 은 버린다.
+  return numbers.filter(Boolean)
+})
 
 // 같은 파일을 다시 고를 수 있게 입력 값을 비운다.
 function onPick(event) {
@@ -29,11 +40,13 @@ function onPick(event) {
   event.target.value = ''
 }
 
+// 사진을 끌어다 놓으면 실행된다. 읽는 중에는 받지 않는다.
 function onDrop(event) {
   isDragging.value = false
   if (!isReading.value) actions.add(event.dataTransfer.files)
 }
 
+// '이 내용으로 질문하기'를 누르면 실행된다. 사진을 비우고 질문을 부모에게 넘긴다.
 function onAsk(question) {
   actions.clear()
   emit('ask', question)
@@ -49,6 +62,7 @@ function onAsk(question) {
     @dragleave.self="isDragging = false"
     @drop.prevent="onDrop"
   >
+    <!-- 사진 고르는 버튼들. 촬영 버튼은 손가락으로 누르는 기기에만 있다. -->
     <div class="pickers">
       <label v-if="isPhone" class="choice" :class="{ off: isFull || isReading }">
         사진 찍기
@@ -76,6 +90,7 @@ function onAsk(question) {
       </span>
     </div>
 
+    <!-- 사진을 하나라도 고르면: 미리보기, 주의 문구, 읽기 버튼 -->
     <template v-if="photos.length">
       <ul class="previews">
         <li v-for="(photo, index) in photos" :key="photo.id">
@@ -109,95 +124,17 @@ function onAsk(question) {
       </button>
     </template>
 
+    <!-- 읽기에 실패했거나 알아보지 못한 사진이 있으면 알린다. -->
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="values && unreadable.length" class="error">
       {{ unreadable.join(', ') }}번 사진은 알아보지 못했어요. 가까이서 다시 찍거나 아래에 직접 적어
       주세요.
     </p>
+    <!-- 모두 읽은 뒤에 확인·수정 칸을 연다. -->
     <PhotoReview v-if="values" :values="values" :disabled="disabled" @ask="onAsk" />
   </section>
 </template>
 
-<style scoped src="../trade/choice.css"></style>
+<style scoped src="@/assets/styles/choice.css"></style>
 
-<style scoped>
-.photo {
-  margin: 12px 0;
-  padding: 0 12px 10px;
-  border: 1px dashed #cbd5e1;
-  border-radius: 12px;
-}
-
-/* 파일을 끌어온 동안 */
-.dragging {
-  border-color: #4338ca;
-  background: #eef2ff;
-}
-
-.pickers {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 8px;
-}
-
-/* 파일 입력은 숨기고 이름표를 버튼처럼 쓴다. 키보드 초점은 남긴다. */
-label {
-  position: relative;
-  display: inline-block;
-}
-
-label input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-label:focus-within {
-  outline: 2px solid #4338ca;
-  outline-offset: 2px;
-}
-
-.off {
-  border-color: #e2e8f0;
-  color: #64748b;
-  cursor: not-allowed;
-}
-
-.tip {
-  margin: 8px 0 0;
-  color: #64748b;
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-
-.previews {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* 정사각형 틀이라 90도 돌려도 밖으로 나가지 않는다 */
-.frame {
-  width: 150px;
-  height: 150px;
-  border-radius: 8px;
-  background: #f1f5f9;
-}
-
-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.error {
-  margin: 8px 0 0;
-  color: #b91c1c;
-  font-size: 0.9rem;
-}
-</style>
+<style scoped lang="scss" src="./PhotoPanel.scss"></style>

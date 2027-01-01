@@ -1,8 +1,9 @@
 <script setup>
 // 답변의 근거 목록. 사례는 원문을, 관세율은 세율 표를 펼쳐 본다. props: evidence(API 의 result.evidence)
-import { formatCode } from '@/composables/codeTree'
-import { tidyEvidenceText } from '@/composables/evidenceText'
+import { formatCode } from '@/utils/codeTree'
+import { tidyEvidenceText } from '@/utils/evidenceText'
 
+// evidence: 답변의 근거 목록. 부모(TradeAnswer)가 넘긴다.
 defineProps({
   evidence: { type: Array, required: true },
 })
@@ -12,10 +13,12 @@ defineProps({
   <details class="evidence">
     <summary>근거 {{ evidence.length }}건</summary>
     <ul>
+      <!-- 근거 하나. 펼칠 내용이 있으면 접이식, 없으면 제목만 -->
       <li v-for="doc in evidence" :key="doc.id">
         <!-- 원문도 세율도 없으면(이전 API) 제목만 보인다. -->
         <details v-if="doc.text || doc.rates?.length">
           <summary>{{ doc.title }} {{ doc.locator }}</summary>
+          <!-- 원문이 있으면 글을, 없으면 세율 표를 보인다. -->
           <p v-if="doc.text" class="text">{{ tidyEvidenceText(doc.text) }}</p>
           <div v-else class="table">
             <table>
@@ -53,52 +56,4 @@ defineProps({
   </details>
 </template>
 
-<style scoped>
-.evidence {
-  margin: 12px 0;
-  color: #475569;
-  font-size: 0.85rem;
-}
-
-summary {
-  cursor: pointer;
-}
-
-li {
-  margin-top: 6px;
-}
-
-.text {
-  margin: 6px 0 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #f1f5f9;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* 좁은 화면에서는 표만 가로로 스크롤한다 */
-.table {
-  margin-top: 6px;
-  overflow-x: auto;
-}
-
-table {
-  border-collapse: collapse;
-  background: #fff;
-  white-space: nowrap;
-}
-
-caption {
-  padding-bottom: 4px;
-  text-align: left;
-}
-
-th,
-td {
-  padding: 5px 10px;
-  border: 1px solid #cbd5e1;
-  text-align: left;
-}
-</style>
+<style scoped lang="scss" src="./EvidenceList.scss"></style>

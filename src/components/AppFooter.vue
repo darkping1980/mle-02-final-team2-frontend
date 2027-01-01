@@ -1,14 +1,6 @@
-<!-- 바닥글 -->
+<!-- 바닥글. 팀 이름만 보이며 바뀌지 않는다. -->
 <template>
   <footer class="footer">MLE 2기 최종 프로젝트 2팀</footer>
 </template>
 
-<style scoped>
-.footer {
-  padding: 16px;
-  text-align: center;
-  font-size: 0.8rem;
-  color: #94a3b8;
-  border-top: 1px solid #e2e8f0;
-}
-</style>
+<style scoped lang="scss" src="./AppFooter.scss"></style>

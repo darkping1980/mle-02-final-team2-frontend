@@ -1,6 +1,7 @@
 // Google Identity Services(구글 로그인 버튼) 스크립트를 불러온다.
 const SCRIPT_URL = 'https://accounts.google.com/gsi/client'
 
+// 불러오는 중이거나 끝난 작업(Promise). 두 번 불러오지 않으려고 보관한다.
 let loading = null
 
 // Google Identity Services 스크립트를 한 번만 불러온다. 실패하면 다음 호출에서 다시 시도한다.

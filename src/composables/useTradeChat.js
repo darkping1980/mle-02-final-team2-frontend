@@ -1,14 +1,16 @@
 // 품목분류 대화의 상태와 전송 흐름. 답변은 작업을 접수한 뒤 끝날 때까지 확인한다.
 import { onUnmounted, ref } from 'vue'
-import requestClient from '@/composables/requestClient'
-import { findPath } from '@/composables/codeTree'
-import { errorText, runTradeJob } from '@/composables/tradeJob'
+import { getSources, runJob } from '@/api/trade'
+import { findPath } from '@/utils/codeTree'
+import { errorText } from '@/api/tradeJob'
 
 /**
  * 대화 목록, 자료 출처, 전송 함수를 돌려준다.
  * 부르는 API: POST·GET /api/trade/jobs, GET /api/trade/sources
  */
 export function useTradeChat() {
+  // messages: 대화 목록. 보낼 때 하나 늘고, 답이 오면 그 항목이 채워진다.
+  // sources: 자료 출처. busy: 답을 기다리는 중. nextId: 대화 번호
   const messages = ref([])
   const sources = ref([])
   const busy = ref(false)
@@ -38,14 +40,15 @@ export function useTradeChat() {
     const message = messages.value.at(-1)
 
     try {
-      const done = await runTradeJob(requestClient, payload, {
+      const done = await runJob(payload, {
         onProgress: (progress) => (message.progress = progress),
         isCancelled: () => mine !== generation,
       })
       if (!done) return
       message.result = done.result
       message.jobId = done.jobId
-      previousJobId = done.result?.needsMoreFacts ? done.jobId : null
+      const needsMoreFacts = done.result?.needsMoreFacts
+      previousJobId = needsMoreFacts ? done.jobId : null
     } catch (error) {
       if (mine !== generation) return
       message.error = errorText(error)
@@ -78,11 +81,15 @@ export function useTradeChat() {
 
   // 트리에서 고른 번호들을 보낸다. 이미 검토한 답에서 다시 고르면 처음 트리를 만든 작업에 이어 붙인다.
   function chooseCodes(message, selectedCodes) {
-    const label = message.result.tree.items
-      .filter((item) => selectedCodes[item.id])
-      .map((item) => `${item.name}: ${findPath(item.nodes, selectedCodes[item.id]).at(-1)?.code}`)
-      .join(', ')
-    const source = message.result.reviews?.length ? message.sourceJobId : message.jobId
+    const pickedItems = message.result.tree.items.filter((item) => selectedCodes[item.id])
+    const lines = pickedItems.map((item) => {
+      const path = findPath(item.nodes, selectedCodes[item.id])
+      const picked = path.at(-1)
+      return `${item.name}: ${picked?.code}`
+    })
+    const label = lines.join(', ')
+    const isReviewed = message.result.reviews?.length
+    const source = isReviewed ? message.sourceJobId : message.jobId
     send(label, { previousJobId: source, selectedCodes })
   }
 
@@ -97,7 +104,7 @@ export function useTradeChat() {
   // 근거 자료는 이용 조건에 따라 출처 안내를 함께 보여 준다. 못 읽어도 답변에는 영향이 없다.
   async function loadSources() {
     try {
-      sources.value = await requestClient.get('/api/trade/sources')
+      sources.value = await getSources()
     } catch {
       sources.value = []
     }

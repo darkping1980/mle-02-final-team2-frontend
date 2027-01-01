@@ -3,18 +3,22 @@
 // resolveOtp 는 meta.requiresOtp 화면에서 OTP 확인 여부를 판정한다. 확인 전이면 OTP 화면으로 보낸다.
 // 화면 보호는 안내용이다. 데이터 접근은 백엔드가 토큰으로 막는다.
 /** 라우터 이동 전 검사를 만든다. 열 수 있으면 true, 아니면 이동할 곳(또는 false)을 돌려준다. */
+// 주소가 바뀔 때마다 실행된다.
 export function createAuthGuard(getSession, resolveAdmin, resolveOtp) {
   return async (to) => {
     const records = to.matched || []
-    const adminOnly = records.some((record) => record.meta?.requiresAdmin)
-    if (!adminOnly && !records.some((record) => record.meta?.requiresAuth)) return true
+    // 이동할 경로 중 하나라도 meta 에 그 표시가 있는가
+    const needs = (flag) => records.some((record) => record.meta?.[flag])
+    const adminOnly = needs('requiresAdmin')
+    if (!adminOnly && !needs('requiresAuth')) return true
     try {
       const session = getSession()
       if (session) {
         if (!adminOnly) return true
         if (resolveAdmin && (await resolveAdmin(session)) === true) {
-          if (!records.some((record) => record.meta?.requiresOtp)) return true
-          return (await resolveOtp?.()) === true ? true : { name: 'AdminOtp' }
+          if (!needs('requiresOtp')) return true
+          const verified = await resolveOtp?.()
+          return verified === true ? true : { name: 'AdminOtp' }
         }
       }
     } catch {

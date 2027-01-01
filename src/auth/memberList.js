@@ -9,14 +9,17 @@ export const FILTERS = [
 ]
 
 // 승인 상태 코드의 한글 이름. 모르는 값은 그대로 둔다.
-export const statusLabel = (status) =>
-  FILTERS.find((filter) => filter.value && filter.value === status)?.label ?? status
+export const statusLabel = (status) => {
+  const found = FILTERS.find((filter) => filter.value && filter.value === status)
+  return found?.label ?? status
+}
 
 // status 가 비면 전체, 아니면 그 상태의 회원만
 export const filterMembers = (members, status) =>
   status ? members.filter((member) => member.aprvStatusCd === status) : members
 
 /** 지금 할 수 있는 처리. 관리자 계정은 서버 설정이 기준이라 화면에서 바꾸지 않는다. */
+// 회원 표의 각 줄에 어떤 버튼을 보일지 정한다.
 export function actionsFor(member) {
   if (member.roleCd === 'ADMIN') return []
   return [

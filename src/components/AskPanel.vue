@@ -6,23 +6,33 @@ import ProgressSteps from '@/components/trade/ProgressSteps.vue'
 import TradeAnswer from '@/components/trade/TradeAnswer.vue'
 import { useTradeChat } from '@/composables/useTradeChat'
 
+// 질문 한 번의 최대 글자 수
 const MAX_LENGTH = 500
+// draft: 입력 칸의 글. 입력할 때마다 바뀌고 보내면 비운다.
+// list, input: 화면의 대화 목록과 입력 칸 요소
 const draft = ref('')
 const list = ref(null)
 const input = ref(null)
+// messages: 대화 목록. 질문을 보내거나 답이 오면 바뀐다.
+// sources: 자료 출처. 처음 한 번 받는다. busy: 답을 기다리는 중인지
 const { messages, sources, busy, ask, askNew, ...chat } = useTradeChat()
 const { chooseFact, chooseCode, chooseCodes, reset, loadSources } = chat
 
+// 화면이 처음 그려진 뒤 자료 출처를 받아 온다.
 onMounted(loadSources)
 
 // 새 질문이나 답이 생기면 그 대화가 보이게 옮긴다. 긴 답변은 처음부터 읽도록 위쪽에 맞춘다.
 watch(
-  () => [messages.value.length, messages.value.at(-1)?.result, messages.value.at(-1)?.error],
+  () => {
+    const last = messages.value.at(-1)
+    return [messages.value.length, last?.result, last?.error]
+  },
   () => {
     const latest = list.value?.lastElementChild
+    const hasResult = messages.value.at(-1)?.result
     latest?.scrollIntoView({
       behavior: 'smooth',
-      block: messages.value.at(-1)?.result ? 'start' : 'nearest',
+      block: hasResult ? 'start' : 'nearest',
     })
   },
   { flush: 'post' },
@@ -58,6 +68,7 @@ function clear() {
 
 <template>
   <section class="ask" aria-labelledby="ask-title">
+    <!-- 제목. '대화 지우기'는 대화가 있을 때만 보인다. -->
     <div class="ask-head">
       <h2 id="ask-title">무엇이 궁금한가요?</h2>
       <button v-if="messages.length" type="button" class="reset" @click="clear">대화 지우기</button>
@@ -68,9 +79,11 @@ function clear() {
       수입하는 물품만 다루고, FTA 는 한미 FTA 만 지원합니다.
     </p>
 
+    <!-- 대화 목록. 질문 하나와 그 아래 답(또는 오류, 진행 상황) -->
     <ol v-if="messages.length" ref="list" class="thread" aria-live="polite">
       <li v-for="message in messages" :key="message.id">
         <p class="question">{{ message.question }}</p>
+        <!-- 실패했으면 오류, 답이 아직 없으면 진행 상황, 왔으면 답변 -->
         <p v-if="message.error" class="error" role="alert">{{ message.error }}</p>
         <ProgressSteps
           v-else-if="!message.result"
@@ -89,6 +102,7 @@ function clear() {
       </li>
     </ol>
 
+    <!-- 출처를 받았을 때만 보인다. -->
     <details v-if="sources.length" class="sources">
       <summary>자료 출처와 이용 조건</summary>
       <ul>
@@ -98,8 +112,10 @@ function clear() {
       </ul>
     </details>
 
+    <!-- 사진으로 묻기. 사진에서 만든 질문은 새 질문으로 보낸다. -->
     <PhotoPanel :disabled="busy" @ask="askNew" />
 
+    <!-- 입력창. 답을 기다리는 중이거나 글이 비면 보낼 수 없다. -->
     <form class="composer" @submit.prevent="submit">
       <label class="sr-only" for="ask-input">질문</label>
       <textarea
@@ -121,180 +137,4 @@ function clear() {
   </section>
 </template>
 
-<style scoped>
-.ask {
-  max-width: 960px;
-  margin: 40px auto 0;
-  text-align: left;
-}
-
-.ask-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 36px;
-  margin-bottom: 12px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-}
-
-.reset {
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #475569;
-}
-
-.reset:hover {
-  background: #e0e7ff;
-}
-
-/* 대화 목록: 트리와 표가 좁은 상자에 갇히지 않게 페이지 전체가 스크롤한다 */
-.thread {
-  display: grid;
-  gap: 24px;
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
-}
-
-.thread li {
-  scroll-margin-top: 16px;
-  min-width: 0;
-}
-
-.question,
-.error {
-  margin: 0;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.question {
-  width: fit-content;
-  max-width: 85%;
-  margin-left: auto !important;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #e0e7ff;
-}
-
-.error {
-  margin-top: 12px !important;
-  color: #b91c1c;
-}
-
-.disclaimer {
-  margin: 0 0 16px;
-  color: #64748b;
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-
-.sources {
-  margin: 12px 0;
-  color: #64748b;
-  font-size: 0.85rem;
-}
-
-.voice-tip {
-  margin: 6px 0 0;
-  color: #64748b;
-  font-size: 0.85rem;
-}
-
-/* 입력창 */
-.composer {
-  padding: 14px 14px 12px 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.composer:focus-within {
-  border-color: #4338ca;
-  outline: 2px solid #c7d2fe;
-}
-
-textarea {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  line-height: 1.6;
-  resize: none;
-}
-
-textarea::placeholder {
-  color: #64748b;
-}
-
-.composer-foot {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 8px;
-  color: #64748b;
-  font-size: 0.85rem;
-}
-
-.count {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-}
-
-.send {
-  padding: 9px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: #4338ca;
-  color: #fff;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.send:hover:not(:disabled) {
-  background: #3730a3;
-}
-
-.send:disabled {
-  background: #e2e8f0;
-  color: #64748b;
-  cursor: not-allowed;
-}
-
-button:focus-visible {
-  outline: 2px solid #4338ca;
-  outline-offset: 2px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* 모바일: 줄 바꿈 안내는 숨긴다 */
-@media (max-width: 480px) {
-  .composer-foot > span:first-child {
-    display: none;
-  }
-}
-</style>
+<style scoped lang="scss" src="./AskPanel.scss"></style>
