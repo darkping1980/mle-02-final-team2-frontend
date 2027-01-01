@@ -65,6 +65,7 @@ onBeforeUnmount(() => {
     <button
       v-else
       type="button"
+      class="btn"
       disabled
       title=".env.local 에 백엔드 주소와 Google 클라이언트 ID 를 설정하면 사용할 수 있습니다."
     >
@@ -77,7 +78,7 @@ onBeforeUnmount(() => {
 .google-login {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 /* 버튼을 불러오는 동안 헤더 높이가 흔들리지 않게 자리를 잡아 둔다. */
@@ -88,20 +89,16 @@ onBeforeUnmount(() => {
 .pending {
   min-height: 40px;
   line-height: 40px;
-  color: #475569;
+  color: var(--color-text-sub);
   font-size: 0.9rem;
 }
 
 .error {
-  color: #b91c1c;
+  color: var(--color-error);
   font-size: 0.9rem;
 }
 
 button {
-  padding: 8px 16px;
-  border: 1px solid #dadce0;
-  border-radius: 4px;
-  background: #fff;
   cursor: not-allowed;
   opacity: 0.5;
 }

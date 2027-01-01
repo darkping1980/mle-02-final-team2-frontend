@@ -8,11 +8,11 @@
   }
 
   .status {
-    color: #64748b;
+    color: var(--color-text-muted);
   }
 
   .ask-locked {
     margin-top: 40px;
-    color: #475569;
+    color: var(--color-text-sub);
   }
 }

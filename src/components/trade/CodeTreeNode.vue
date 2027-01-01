@@ -107,7 +107,7 @@ li::before {
   top: 0;
   bottom: 0;
   left: 4px;
-  border-left: 1px solid #cbd5e1;
+  border-left: 1px solid var(--color-border);
 }
 
 li::after {
@@ -116,7 +116,7 @@ li::after {
   top: 15px;
   left: 4px;
   width: 10px;
-  border-top: 1px solid #cbd5e1;
+  border-top: 1px solid var(--color-border);
 }
 
 li:last-child::before {
@@ -144,7 +144,7 @@ ul {
 }
 
 .row.picked {
-  background: #e0e7ff;
+  background: var(--color-primary-soft);
 }
 
 .row.picked .label,
@@ -161,10 +161,10 @@ ul {
 
 .fold {
   padding: 0;
-  border: 1px solid #4338ca;
+  border: 1px solid var(--color-primary);
   border-radius: 5px;
   background: #fff;
-  color: #4338ca;
+  color: var(--color-primary);
   font: inherit;
   line-height: 1;
   cursor: pointer;
@@ -173,7 +173,7 @@ ul {
 input {
   flex: none;
   margin: 5px 0 0;
-  accent-color: #4338ca;
+  accent-color: var(--color-primary);
 }
 
 .name {
@@ -181,14 +181,14 @@ input {
   flex: 1;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 12px;
+  column-gap: var(--space-3);
   min-width: 0;
   line-height: 1.5;
   cursor: pointer;
 }
 
 .code {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
@@ -204,7 +204,7 @@ input {
   border: 1px solid #c7d2fe;
   border-radius: 999px;
   background: #fff;
-  color: #3730a3;
+  color: var(--color-primary-dark);
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;
@@ -213,13 +213,13 @@ input {
 .hint {
   margin: 0;
   padding: 1px 0 1px 34px;
-  color: #92400e;
+  color: var(--color-warning);
   font-size: 0.8rem;
   line-height: 1.5;
 }
 
 button:focus-visible {
-  outline: 2px solid #4338ca;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 </style>

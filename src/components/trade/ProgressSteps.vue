@@ -42,7 +42,7 @@ onUnmounted(() => clearInterval(timer))
 <style scoped>
 .progress {
   margin-top: 12px;
-  color: #475569;
+  color: var(--color-text-sub);
 }
 
 .progress-title {
@@ -52,13 +52,13 @@ onUnmounted(() => clearInterval(timer))
 ol {
   margin: 8px 0 0;
   padding-left: 20px;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
 /* 지금 하고 있는 단계 */
 li.now {
-  color: #3730a3;
+  color: var(--color-primary-dark);
   font-weight: 600;
 }
 </style>

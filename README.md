@@ -26,7 +26,7 @@ src/
   auth/          토큰 보관, 회원·권한 판정
   router/        경로와 화면 보호
   stores/        Pinia 전역 상태
-  assets/        전역 스타일
+  assets/styles/ 공통 CSS (색·간격 변수, 기본값, 공통 버튼)
 tests/           node --test 단위 테스트
 docs/            주석 가이드
 ```

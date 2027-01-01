@@ -13,7 +13,7 @@ const { currentUser, logout } = useAuth()
     <div v-if="currentUser" class="user">
       <router-link v-if="isAdmin(currentUser)" to="/admin/members">회원 관리</router-link>
       <span>{{ currentUser.mbrNm || currentUser.eml }}</span>
-      <button type="button" @click="logout">로그아웃</button>
+      <button type="button" class="btn" @click="logout">로그아웃</button>
     </div>
     <GoogleLoginButton v-else />
   </header>
@@ -26,27 +26,19 @@ const { currentUser, logout } = useAuth()
   justify-content: space-between;
   padding: 15px 40px;
   background: #fff;
-  border-bottom: 2px solid #e0e7ff;
+  border-bottom: 2px solid var(--color-primary-soft);
 }
 
 .logo {
   font-size: 1.2rem;
   font-weight: bold;
-  color: #1e293b;
+  color: var(--color-text);
   text-decoration: none;
 }
 
 .user {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-button {
-  padding: 8px 16px;
-  border: 1px solid #dadce0;
-  border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
+  gap: var(--space-3);
 }
 </style>

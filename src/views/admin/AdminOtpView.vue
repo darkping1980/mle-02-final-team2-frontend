@@ -71,12 +71,12 @@ onMounted(start)
 }
 
 .error {
-  color: #b91c1c;
+  color: var(--color-error);
 }
 
 .secret {
   overflow-wrap: anywhere;
-  color: #475569;
+  color: var(--color-text-sub);
   font-size: 0.9rem;
 }
 
@@ -84,13 +84,13 @@ form {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 input:not([type='checkbox']) {
   width: 160px;
   padding: 8px 10px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   font: inherit;
   letter-spacing: 0.1em;
@@ -98,9 +98,9 @@ input:not([type='checkbox']) {
 
 button {
   padding: 8px 16px;
-  border: 1px solid #4338ca;
+  border: 1px solid var(--color-primary);
   border-radius: 6px;
-  background: #4338ca;
+  background: var(--color-primary);
   color: #fff;
   font: inherit;
   cursor: pointer;
@@ -117,8 +117,8 @@ button:disabled {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
   list-style: none;
   font-family: monospace;
 }

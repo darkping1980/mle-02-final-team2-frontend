@@ -56,7 +56,7 @@ defineProps({
 <style scoped>
 .evidence {
   margin: 12px 0;
-  color: #475569;
+  color: var(--color-text-sub);
   font-size: 0.85rem;
 }
 
@@ -71,7 +71,7 @@ li {
 .text {
   margin: 6px 0 0;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-2);
   background: #f1f5f9;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -98,7 +98,7 @@ caption {
 th,
 td {
   padding: 5px 10px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   text-align: left;
 }
 </style>

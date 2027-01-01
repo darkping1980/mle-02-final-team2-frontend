@@ -136,7 +136,7 @@ onMounted(load)
 
 button {
   padding: 6px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   background: #fff;
   font: inherit;
@@ -149,21 +149,21 @@ button:disabled {
 }
 
 button:focus-visible {
-  outline: 2px solid #4338ca;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 16px 0;
 }
 
 .filters .active {
-  border-color: #4338ca;
-  background: #e0e7ff;
-  color: #3730a3;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
 }
 
 .count {
@@ -179,18 +179,18 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   margin-bottom: 12px;
   padding: 12px 16px;
   border: 1px solid #fecaca;
-  border-radius: 8px;
+  border-radius: var(--radius-2);
   background: #fef2f2;
-  color: #b91c1c;
+  color: var(--color-error);
 }
 
 .empty {
   padding: 40px 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -199,7 +199,7 @@ button:focus-visible {
   height: 40px;
   margin-bottom: 8px;
   border-radius: 6px;
-  background: #e2e8f0;
+  background: var(--color-line);
 }
 
 table {
@@ -210,7 +210,7 @@ table {
 th,
 td {
   padding: 10px 8px;
-  border-bottom: 1px solid #e0e7ff;
+  border-bottom: 1px solid var(--color-primary-soft);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -230,7 +230,7 @@ tr.me {
 
 .pending {
   background: #fef3c7;
-  color: #92400e;
+  color: var(--color-warning);
 }
 
 .approved {
@@ -244,8 +244,8 @@ tr.me {
 }
 
 .admin {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
 }
 
 .act + .act {
@@ -258,8 +258,8 @@ tr.me {
 }
 
 .act.reject {
-  border-color: #b91c1c;
-  color: #b91c1c;
+  border-color: var(--color-error);
+  color: var(--color-error);
 }
 
 .none {
@@ -270,8 +270,8 @@ tr.me {
 dialog {
   max-width: 360px;
   padding: 20px 24px;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
 }
 
 dialog::backdrop {
@@ -281,7 +281,7 @@ dialog::backdrop {
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* 좁은 화면: 표를 카드로 보여 준다 */
@@ -294,21 +294,21 @@ dialog::backdrop {
     display: block;
     margin-bottom: 12px;
     padding: 8px 12px;
-    border: 1px solid #e0e7ff;
+    border: 1px solid var(--color-primary-soft);
     border-radius: 10px;
   }
 
   td {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-3);
     padding: 6px 0;
     border: 0;
   }
 
   td::before {
     content: attr(data-label);
-    color: #64748b;
+    color: var(--color-text-muted);
   }
 }
 </style>

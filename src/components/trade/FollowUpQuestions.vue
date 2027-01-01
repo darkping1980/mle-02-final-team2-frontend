@@ -28,4 +28,4 @@ const questions = computed(() => followUps(props.result))
   </div>
 </template>
 
-<style scoped src="./choice.css"></style>
+<style scoped src="@/assets/styles/choice.css"></style>

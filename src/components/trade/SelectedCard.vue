@@ -42,15 +42,15 @@ const alternatives = computed(() => (props.review.alternatives ?? []).map(format
 .card {
   margin-top: 12px;
   padding: 14px 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
   background: #fff;
   line-height: 1.6;
 }
 
 .title {
   margin: 0;
-  color: #3730a3;
+  color: var(--color-primary-dark);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -62,7 +62,7 @@ h3 {
 
 .caption {
   margin: 8px 0 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.8rem;
 }
 
@@ -74,16 +74,16 @@ h3 {
 }
 
 .path li:last-child {
-  color: #3730a3;
+  color: var(--color-primary-dark);
   font-weight: 700;
 }
 
 .warning {
   margin-top: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-2);
   background: #fef3c7;
-  color: #92400e;
+  color: var(--color-warning);
 }
 
 .warning p {
