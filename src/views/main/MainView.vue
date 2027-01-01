@@ -16,7 +16,6 @@ onMounted(() => app.checkBackend())
 <template>
   <section class="home">
     <h1>MLE 2기 최종 프로젝트 2팀</h1>
-    <p>공통 뼈대가 준비됐습니다. 주제가 정해지면 화면을 추가합니다.</p>
     <p class="status">백엔드 상태: <strong>{{ app.backendStatus }}</strong></p>
     <!-- 승인된 회원만 질문할 수 있다. 로그아웃하면 대화도 함께 지워진다. -->
     <AskPanel v-if="isApproved(currentUser)" />
