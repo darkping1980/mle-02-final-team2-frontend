@@ -24,25 +24,4 @@ onMounted(() => refreshMember().catch(() => {}))
   </div>
 </template>
 
-<style scoped>
-.app-wrapper {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.content {
-  flex: 1;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 40px;
-}
-
-/* 모바일 여백 */
-@media (max-width: 768px) {
-  .content {
-    padding: 20px 15px;
-  }
-}
-</style>
+<style scoped lang="scss" src="./App.scss"></style>

@@ -19,26 +19,4 @@ const { currentUser, logout } = useAuth()
   </header>
 </template>
 
-<style scoped>
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 40px;
-  background: #fff;
-  border-bottom: 2px solid var(--color-primary-soft);
-}
-
-.logo {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.user {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-</style>
+<style scoped lang="scss" src="./AppHeader.scss"></style>

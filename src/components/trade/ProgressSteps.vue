@@ -39,26 +39,4 @@ onUnmounted(() => clearInterval(timer))
   </div>
 </template>
 
-<style scoped>
-.progress {
-  margin-top: 12px;
-  color: var(--color-text-sub);
-}
-
-.progress-title {
-  margin: 0;
-}
-
-ol {
-  margin: 8px 0 0;
-  padding-left: 20px;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-}
-
-/* 지금 하고 있는 단계 */
-li.now {
-  color: var(--color-primary-dark);
-  font-weight: 600;
-}
-</style>
+<style scoped lang="scss" src="./ProgressSteps.scss"></style>

@@ -1,0 +1,55 @@
+// SelectedCard.vue 전용 스타일
+.card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  background: #fff;
+  line-height: 1.6;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 4px 0 10px;
+  font-size: 1.1rem;
+}
+
+.caption {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.path {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.path li:last-child {
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.warning {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-2);
+  background: #fef3c7;
+  color: var(--color-warning);
+}
+
+.warning p {
+  margin: 4px 0 0;
+}
+
+.reason {
+  margin: 8px 0 0;
+}
