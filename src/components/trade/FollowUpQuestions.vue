@@ -3,12 +3,15 @@
 import { computed } from 'vue'
 import { followUps } from '@/api/tradeJob'
 
+// result: 답변 결과. disabled: 지금은 누를 수 없으면 true. 부모(TradeAnswer)가 넘긴다.
 const props = defineProps({
   result: { type: Object, required: true },
   disabled: { type: Boolean, default: false },
 })
+// choose: 고른 사실 문장을 부모에게 보낸다.
 defineEmits(['choose'])
 
+// 되묻는 질문 목록. result 가 바뀌면 다시 계산된다.
 const questions = computed(() => followUps(props.result))
 </script>
 

@@ -3,6 +3,7 @@
 import { formatCode } from '@/utils/codeTree'
 import { tidyEvidenceText } from '@/utils/evidenceText'
 
+// evidence: 답변의 근거 목록. 부모(TradeAnswer)가 넘긴다.
 defineProps({
   evidence: { type: Array, required: true },
 })
@@ -12,10 +13,12 @@ defineProps({
   <details class="evidence">
     <summary>근거 {{ evidence.length }}건</summary>
     <ul>
+      <!-- 근거 하나. 펼칠 내용이 있으면 접이식, 없으면 제목만 -->
       <li v-for="doc in evidence" :key="doc.id">
         <!-- 원문도 세율도 없으면(이전 API) 제목만 보인다. -->
         <details v-if="doc.text || doc.rates?.length">
           <summary>{{ doc.title }} {{ doc.locator }}</summary>
+          <!-- 원문이 있으면 글을, 없으면 세율 표를 보인다. -->
           <p v-if="doc.text" class="text">{{ tidyEvidenceText(doc.text) }}</p>
           <div v-else class="table">
             <table>
