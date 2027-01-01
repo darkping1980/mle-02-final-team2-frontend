@@ -1,8 +1,8 @@
 // 품목분류 대화의 상태와 전송 흐름. 답변은 작업을 접수한 뒤 끝날 때까지 확인한다.
 import { onUnmounted, ref } from 'vue'
-import requestClient from '@/api/requestClient'
+import { getSources, runJob } from '@/api/trade'
 import { findPath } from '@/utils/codeTree'
-import { errorText, runTradeJob } from '@/api/tradeJob'
+import { errorText } from '@/api/tradeJob'
 
 /**
  * 대화 목록, 자료 출처, 전송 함수를 돌려준다.
@@ -38,7 +38,7 @@ export function useTradeChat() {
     const message = messages.value.at(-1)
 
     try {
-      const done = await runTradeJob(requestClient, payload, {
+      const done = await runJob(payload, {
         onProgress: (progress) => (message.progress = progress),
         isCancelled: () => mine !== generation,
       })
@@ -97,7 +97,7 @@ export function useTradeChat() {
   // 근거 자료는 이용 조건에 따라 출처 안내를 함께 보여 준다. 못 읽어도 답변에는 영향이 없다.
   async function loadSources() {
     try {
-      sources.value = await requestClient.get('/api/trade/sources')
+      sources.value = await getSources()
     } catch {
       sources.value = []
     }

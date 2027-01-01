@@ -1,50 +1,19 @@
 <script setup>
-// 관리자의 회원 목록과 승인·거절 화면. GET /api/admin/members, POST .../approve·reject 를 부른다.
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { actionsFor, FILTERS, filterMembers, statusLabel } from '@/auth/memberList'
-import requestClient from '@/api/requestClient'
+// 관리자의 회원 목록과 승인·거절 화면. 상태와 서버 요청은 useAdminMembers 가 맡는다.
+import { nextTick, onMounted, ref } from 'vue'
+import { actionsFor, FILTERS, statusLabel } from '@/auth/memberList'
+import { useAdminMembers } from '@/composables/useAdminMembers'
 import { useAuth } from '@/composables/useAuth'
 
 const { currentUser } = useAuth()
-const router = useRouter()
-
-// 화면을 보는 중에 OTP 확인이 만료되거나 초기화되면 OTP 화면으로 보낸다.
-function showError(error) {
-  if (error.code?.startsWith('OTP_')) return router.replace({ name: 'AdminOtp' })
-  errorMessage.value = error.message
-}
-
-const filter = ref('PENDING')
-// 건수를 함께 보여 주려고 전체를 한 번 받아 화면에서 나눈다.
-const members = ref([])
-const loading = ref(false)
-const busy = ref(false)
-const errorMessage = ref('')
-const doneMessage = ref('')
+const { filter, members, loading, busy, errorMessage, doneMessage, ...list } = useAdminMembers()
+const { visible, emptyText, count, load, change } = list
+// 확인 창에서 처리하려는 회원과 처리
 const pending = ref(null)
 const dialog = ref(null)
 
-const visible = computed(() => filterMembers(members.value, filter.value))
-const emptyText = computed(() => FILTERS.find((item) => item.value === filter.value).empty)
-const count = (status) => filterMembers(members.value, status).length
-
 const formatDate = (value) => (value ? new Date(value).toLocaleString('ko-KR') : '-')
 const isMe = (member) => member.mbrId === currentUser.value?.mbrId
-
-// 전체 회원을 다시 읽는다. 실패하면 목록을 비우고 오류를 보인다.
-async function load() {
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    members.value = (await requestClient.get('/api/admin/members')) ?? []
-  } catch (error) {
-    members.value = []
-    showError(error)
-  } finally {
-    loading.value = false
-  }
-}
 
 // 처리는 확인 창을 거친다.
 async function ask(member, item) {
@@ -54,23 +23,11 @@ async function ask(member, item) {
   dialog.value.showModal()
 }
 
-// 확인 창에서 누른 처리를 서버에 보내고 목록을 다시 읽는다.
+// 확인 창을 닫고 처리한다.
 async function confirm() {
-  const { member, action, label } = pending.value
+  const chosen = pending.value
   dialog.value.close()
-  busy.value = true
-  errorMessage.value = ''
-  try {
-    await requestClient.post(`/api/admin/members/${encodeURIComponent(member.mbrId)}/${action}`)
-    await load()
-    if (!errorMessage.value) {
-      doneMessage.value = `${member.mbrNm || member.eml} 님을 ${label}했습니다.`
-    }
-  } catch (error) {
-    showError(error)
-  } finally {
-    busy.value = false
-  }
+  await change(chosen)
 }
 
 onMounted(load)

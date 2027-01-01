@@ -1,6 +1,6 @@
 // 고른 사진의 상태와 읽기 흐름. 사진은 한 장씩 차례로 보내고 서버에 남기지 않는다.
 import { computed, onUnmounted, ref } from 'vue'
-import requestClient from '@/api/requestClient'
+import { readPhoto } from '@/api/trade'
 import { mergeFields, pickPhotos } from '@/utils/photo'
 import { shrinkPhoto } from '@/utils/shrinkPhoto'
 import { errorText } from '@/api/tradeJob'
@@ -69,7 +69,7 @@ export function usePhotos() {
         break
       }
       try {
-        photo.result = await requestClient.post('/api/trade/photos', blob)
+        photo.result = await readPhoto(blob)
       } catch (failure) {
         error.value = `${readingNo.value}번 사진: ${errorText(failure)}`
         break
