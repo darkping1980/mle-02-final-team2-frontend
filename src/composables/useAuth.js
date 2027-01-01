@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import requestClient from '@/api/requestClient'
+import { getMe, loginWithGoogle } from '@/api/auth'
 import {
   clearSession,
   getSession,
@@ -20,14 +20,14 @@ export function useAuth() {
   // Google ID 토큰을 백엔드에 보내 자체 토큰을 받는다. 실패하면 예외를 던진다.
   const login = async (idToken) => {
     clearSession()
-    saveSession(await requestClient.post('/api/auth/google', { idToken }))
+    saveSession(await loginWithGoogle(idToken))
   }
 
   // 승인 상태와 권한을 서버에서 다시 읽는다.
   const refreshMember = async () => {
     const session = getSession()
     if (!session) return
-    updateMember(session.accessToken, await requestClient.get('/api/auth/me'))
+    updateMember(session.accessToken, await getMe())
   }
 
   const logout = () => {

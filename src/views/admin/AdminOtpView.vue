@@ -1,24 +1,9 @@
 <script setup>
-import QRCode from 'qrcode'
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { saveSession } from '@/auth/tokenStore'
-import requestClient from '@/api/requestClient'
+// 관리자 OTP 화면: 미등록이면 QR 등록 → 복구 코드 저장, 등록했으면 코드 확인. 흐름은 useAdminOtp 가 맡는다.
+import { nextTick, onMounted, ref } from 'vue'
+import { useAdminOtp } from '@/composables/useAdminOtp'
 
-// 관리자 OTP: 미등록이면 QR 등록 → 복구 코드 저장, 등록했으면 코드 확인.
-const router = useRouter()
-const step = ref('loading') // loading, setup, verify, codes, error
-const qrImage = ref('')
-const secret = ref('')
-const code = ref('')
-const recoveryCodes = ref([])
-const saved = ref(false)
-const busy = ref(false)
-const errorMessage = ref('')
 const input = ref(null)
-
-const title = computed(() => (step.value === 'setup' ? 'OTP 등록' : 'OTP 확인'))
-const goMembers = () => router.replace({ name: 'AdminMembers' })
 
 // 화면을 그린 뒤 코드 입력 칸에 커서를 둔다.
 async function focusInput() {
@@ -26,54 +11,9 @@ async function focusInput() {
   input.value?.focus()
 }
 
-// 등록 여부를 확인해 첫 단계를 정한다. 이미 확인한 토큰이면 회원 관리로 보낸다.
-async function start() {
-  step.value = 'loading'
-  errorMessage.value = ''
-  try {
-    const status = await requestClient.get('/api/admin/otp')
-    if (status.verified) return goMembers()
-    if (status.registered) {
-      step.value = 'verify'
-    } else {
-      const setup = await requestClient.post('/api/admin/otp/setup')
-      // QR 은 브라우저에서 그린다. 비밀키를 외부 서비스로 보내지 않는다.
-      qrImage.value = await QRCode.toDataURL(setup.otpauthUri, { width: 200, margin: 1 })
-      secret.value = setup.secret
-      step.value = 'setup'
-    }
-    focusInput()
-  } catch (error) {
-    errorMessage.value = error.message
-    step.value = 'error'
-  }
-}
-
-// 코드를 보낸다. 등록 중이면 복구 코드를 보이고, 확인이면 회원 관리로 간다.
-async function submit() {
-  if (busy.value || !code.value.trim()) return
-  busy.value = true
-  errorMessage.value = ''
-  const action = step.value === 'setup' ? 'confirm' : 'verify'
-  try {
-    const result = await requestClient.post(`/api/admin/otp/${action}`, { code: code.value.trim() })
-    // OTP 를 확인한 새 토큰으로 바꾼다.
-    saveSession(result)
-    if (action === 'confirm') {
-      recoveryCodes.value = result.recoveryCodes
-      qrImage.value = secret.value = ''
-      step.value = 'codes'
-    } else {
-      goMembers()
-    }
-  } catch (error) {
-    errorMessage.value = error.message
-    focusInput()
-  } finally {
-    code.value = ''
-    busy.value = false
-  }
-}
+const { step, qrImage, secret, code, recoveryCodes, saved, busy, errorMessage, ...otp } =
+  useAdminOtp(focusInput)
+const { title, goMembers, start, submit } = otp
 
 onMounted(start)
 </script>
