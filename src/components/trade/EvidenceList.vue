@@ -1,6 +1,7 @@
 <script setup>
 // 답변의 근거 목록. 사례는 원문을, 관세율은 세율 표를 펼쳐 본다. props: evidence(API 의 result.evidence)
 import { formatCode } from '@/composables/codeTree'
+import { tidyEvidenceText } from '@/composables/evidenceText'
 
 defineProps({
   evidence: { type: Array, required: true },
@@ -15,7 +16,7 @@ defineProps({
         <!-- 원문도 세율도 없으면(이전 API) 제목만 보인다. -->
         <details v-if="doc.text || doc.rates?.length">
           <summary>{{ doc.title }} {{ doc.locator }}</summary>
-          <p v-if="doc.text" class="text">{{ doc.text }}</p>
+          <p v-if="doc.text" class="text">{{ tidyEvidenceText(doc.text) }}</p>
           <div v-else class="table">
             <table>
               <caption>

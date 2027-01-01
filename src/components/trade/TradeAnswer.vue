@@ -33,7 +33,16 @@ const isReselecting = ref(false)
 
 <template>
   <div class="trade-answer">
-    <p v-for="notice in result.notices" :key="notice" class="notice">{{ notice }}</p>
+    <!-- 안내가 여러 줄이면 본문이 밀려서 한 줄로 접어 둔다. -->
+    <details v-if="result.notices?.length" class="notices">
+      <summary>
+        참고용 결과이며 확정 분류가 아닙니다 · 안내 {{ result.notices.length }}건
+        <span class="more">자세히</span>
+      </summary>
+      <ul>
+        <li v-for="notice in result.notices" :key="notice">{{ notice }}</li>
+      </ul>
+    </details>
     <p v-if="result.badge" class="badge">
       근거 등급 <strong>{{ result.badge }}</strong>
     </p>
@@ -104,11 +113,25 @@ const isReselecting = ref(false)
   margin-top: 12px;
 }
 
-.notice {
+.notices {
   margin: 0 0 8px;
   color: #92400e;
   font-size: 0.85rem;
   line-height: 1.6;
+}
+
+.notices summary {
+  cursor: pointer;
+}
+
+.notices ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.more {
+  margin-left: 4px;
+  text-decoration: underline;
 }
 
 .badge {
