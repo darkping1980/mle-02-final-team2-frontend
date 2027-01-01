@@ -1,0 +1,32 @@
+/* 되묻기 문장과 선택 버튼. FollowUpQuestions 와 TradeAnswer 가 함께 쓴다. */
+.follow {
+  margin-top: 12px;
+}
+
+.follow p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.choice {
+  margin: 8px 8px 0 0;
+  padding: 7px 12px;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  background: #fff;
+  color: #3730a3;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice:disabled {
+  border-color: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.choice:focus-visible {
+  outline: 2px solid #4338ca;
+  outline-offset: 2px;
+}
