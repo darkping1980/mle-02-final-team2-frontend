@@ -1,12 +1,13 @@
 <script setup>
 // 페이지 아래의 첨부 목록. 본문 그림도 여기에 나온다.
-// props: attachments, canUpload, uploading, error. emit: upload(파일), remove(첨부 번호), download(첨부)
+// props: attachments, canUpload, uploads(올리는 중), removing(삭제 중 기록), error. emit: upload(파일), remove(첨부 번호), download(첨부)
 import { ACCEPT, formatSize, isImageName } from '@/utils/attach'
 
 defineProps({
   attachments: { type: Array, required: true },
   canUpload: { type: Boolean, default: false },
-  uploading: { type: Number, default: 0 },
+  uploads: { type: Array, required: true },
+  removing: { type: Object, required: true },
   error: { type: String, default: '' },
 })
 const emit = defineEmits(['upload', 'remove', 'download'])
@@ -42,17 +43,33 @@ function confirmRemove(item) {
           v-if="item.canDelete"
           type="button"
           class="link remove"
+          :class="{ 'is-busy': removing.has(item.attachNo) }"
+          :disabled="removing.has(item.attachNo)"
           @click="confirmRemove(item)"
         >
           삭제
         </button>
       </li>
     </ul>
-    <label v-if="canUpload" class="btn">
+    <!-- 올리는 중인 파일의 진행률. 다 보낸 뒤에는 서버가 저장하는 시간이 남는다. -->
+    <ul v-if="uploads.length" class="uploads" aria-live="polite">
+      <li v-for="item in uploads" :key="item.key">
+        <span>{{ item.name }}</span>
+        <progress max="100" :value="item.percent"></progress>
+        <span class="meta">{{ item.percent < 100 ? `${item.percent}%` : '저장 중…' }}</span>
+      </li>
+    </ul>
+    <label v-if="canUpload" class="btn" :class="{ 'is-busy': uploads.length }">
       파일 올리기
-      <input type="file" class="sr-only" multiple :accept="ACCEPT" @change="choose" />
+      <input
+        type="file"
+        class="sr-only"
+        multiple
+        :accept="ACCEPT"
+        :disabled="uploads.length > 0"
+        @change="choose"
+      />
     </label>
-    <span v-if="uploading" role="status" class="meta">올리는 중… ({{ uploading }})</span>
   </section>
 </template>
 

@@ -4,10 +4,13 @@ import { test } from 'node:test'
 import {
   ancestorsOf,
   buildTree,
+  crumbs,
   descendantIds,
   dropTarget,
   EMPTY_DOC,
+  movedInto,
   parentOptions,
+  positionOf,
   stepTarget,
   threadComments,
 } from '../src/utils/pageTree.js'
@@ -90,4 +93,27 @@ test('상위로 고를 수 있는 목록에는 자기와 하위 페이지가 없
     parentOptions(moving, 'a1').map((item) => `${item.boardPageId}:${item.depth}`),
     ['a:0', 'b:0', 'c:0'],
   )
+})
+
+test('지금 위치로 다시 옮기면 원래대로 돌아간다', () => {
+  assert.deepEqual(positionOf(moving, 'b'), at(null, 'c'))
+  assert.deepEqual(positionOf(moving, 'c'), at(null, null))
+  assert.deepEqual(positionOf(moving, 'a2'), at('a1', null))
+})
+
+test('다른 페이지 안으로 들어갈 때만 되돌리기 대상을 알려 준다', () => {
+  assert.equal(movedInto(moving, 'c', at('b', null)).title, 'b')
+  assert.equal(movedInto(moving, 'a1', at('a', null)), null)
+  assert.equal(movedInto(moving, 'a1', at(null, null)), null)
+})
+
+test('현재 위치는 상위가 길면 바로 위만 남긴다', () => {
+  assert.deepEqual(crumbs('공지', [], '글'), ['공지', '글'])
+  assert.deepEqual(crumbs('공지', [{ title: '가' }, { title: '나' }], '글'), [
+    '공지',
+    '…',
+    '나',
+    '글',
+  ])
+  assert.deepEqual(crumbs('공지', [], undefined), ['공지'])
 })

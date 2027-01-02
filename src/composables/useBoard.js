@@ -16,7 +16,12 @@ export function useBoard() {
   const treeError = ref('')
   // 이동에 실패한 이유. 목록을 다시 받아도 남아 있다.
   const moveError = ref('')
-  const moving = ref(false)
+  // 옮기는 중인 페이지 ID. 없으면 빈 글자
+  const movingId = ref('')
+  const moving = computed(() => Boolean(movingId.value))
+  // 페이지 목록을 처음 받는 중, 휴지통을 다시 받는 중
+  const treeLoading = ref(true)
+  const trashLoading = ref(false)
   // 휴지통 안에 보여 줄 복구 실패 안내
   const trashError = ref('')
   const boardId = computed(() => route.params.boardId || '')
@@ -37,6 +42,15 @@ export function useBoard() {
       deletedPages.value = []
       treeError.value = error.message
     }
+    if (id === boardId.value) treeLoading.value = false
+  }
+
+  // 휴지통을 열 때 다른 사람이 지운 것까지 다시 받는다.
+  async function reloadTrash() {
+    trashError.value = ''
+    trashLoading.value = true
+    await loadPages()
+    trashLoading.value = false
   }
 
   // 게시판 없이 /board 로 들어오면 첫 게시판으로 옮긴다.
@@ -48,10 +62,14 @@ export function useBoard() {
   async function loadBoards() {
     try {
       boards.value = (await getBoards()) ?? []
-      if (!boards.value.length) treeError.value = '볼 수 있는 게시판이 없습니다.'
+      if (!boards.value.length) {
+        treeError.value = '볼 수 있는 게시판이 없습니다.'
+        treeLoading.value = false
+      }
       openFirstBoard()
     } catch (error) {
       treeError.value = error.message
+      treeLoading.value = false
     }
   }
 
@@ -70,17 +88,21 @@ export function useBoard() {
   }
 
   // 페이지를 옮기고 목록을 다시 받는다. 다른 사람이 먼저 바꿨으면 안내만 남기고 새 목록을 보여 준다.
+  // 옮겼으면 true
   async function move(pageId, target) {
-    if (moving.value) return
-    moving.value = true
+    if (moving.value) return false
+    movingId.value = pageId
     moveError.value = ''
+    let moved = true
     try {
       await movePage(boardId.value, pageId, target)
     } catch (error) {
       moveError.value = error.message
+      moved = false
     }
     await loadPages()
-    moving.value = false
+    movingId.value = ''
+    return moved
   }
 
   // 휴지통의 페이지를 영구 삭제한다. 성공하면 {pageCount, attachCount}, 실패하면 null
@@ -101,6 +123,10 @@ export function useBoard() {
     boardId,
     () => {
       moveError.value = ''
+      // 다른 게시판의 목록이 잠깐 남아 보이지 않게 비운다.
+      pages.value = []
+      deletedPages.value = []
+      treeLoading.value = true
       openFirstBoard()
       loadPages()
     },
@@ -118,7 +144,11 @@ export function useBoard() {
     trashError,
     moveError,
     moving,
+    movingId,
+    treeLoading,
+    trashLoading,
     loadPages,
+    reloadTrash,
     restore,
     move,
     purge,

@@ -8,6 +8,7 @@ import StarterKit from '@tiptap/starter-kit'
 import { TableKit } from '@tiptap/extension-table'
 import AttachImage from './attachImage'
 import ColorPicker from './ColorPicker.vue'
+import { useKeyboardInset } from '@/composables/useKeyboardInset'
 import { colorExtensions } from './textColor'
 import { BACKGROUND_COLORS, TEXT_COLORS } from '@/utils/color'
 import { isFileOnly } from '@/utils/pageContent'
@@ -18,6 +19,9 @@ const props = defineProps({
   upload: { type: Function, default: null },
 })
 const emit = defineEmits(['change'])
+
+// 좁은 화면에서는 도구 모음을 아래에 고정하므로 키보드 높이만큼 올린다.
+const keyboard = useKeyboardInset()
 
 // 글 없이 파일만 붙여넣거나 끌어놓으면 올린다. 브라우저가 파일을 넣거나 여는 기본 동작은 막는다.
 function takeFiles(view, event, data, isDrop) {
@@ -98,7 +102,15 @@ const apply = (command) => command(editor.value.chain().focus()).run()
 
 <template>
   <div class="editor" :class="{ editable }">
-    <div v-if="editable && editor" class="toolbar" role="toolbar" aria-label="서식">
+    <!-- mousedown 을 막아 도구를 눌러도 본문의 커서와 키보드가 그대로다. -->
+    <div
+      v-if="editable && editor"
+      class="toolbar"
+      role="toolbar"
+      aria-label="서식"
+      :style="{ '--keyboard': `${keyboard}px` }"
+      @mousedown.prevent
+    >
       <div v-for="(group, index) in toolGroups" :key="index" class="group">
         <button
           v-for="[label, name, state, command] in group"

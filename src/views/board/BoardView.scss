@@ -21,14 +21,6 @@ article {
   padding: 24px;
 }
 
-.side-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
 h1 {
   margin: 0 0 var(--space-1);
   font-size: 1.5rem;
@@ -42,7 +34,7 @@ h2 {
 
 .new-page {
   width: 100%;
-  margin-bottom: var(--space-3);
+  margin: var(--space-3) 0;
 }
 
 .drop-root {
@@ -53,10 +45,6 @@ h2 {
   color: var(--color-text-muted);
   font-size: 0.85rem;
   text-align: center;
-}
-
-.list-toggle {
-  display: none;
 }
 
 .path a {
@@ -95,31 +83,42 @@ h2 {
   color: var(--color-error);
 }
 
-/* 좁은 화면: 목록을 위로 올리고 접는다 */
+/* 좁은 화면: 위쪽 바 아래에 본문만 화면 폭 전체로 둔다. 목록은 옆에서 나오는 창에 있다 */
 @media (max-width: 768px) {
   .board {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  aside,
-  article {
-    padding: var(--space-3);
-  }
-
-  .side-head {
-    margin-bottom: 0;
-  }
-
-  .list-toggle {
-    display: inline-block;
-  }
-
-  .side-body {
-    display: none;
-  }
-
-  .side-body.open {
     display: block;
-    margin-top: var(--space-3);
   }
+
+  article {
+    min-height: calc(100vh - 52px);
+    padding: var(--space-4) var(--space-3);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .more {
+    font-weight: 700;
+  }
+}
+
+.board-switch {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.board-switch a {
+  flex: 1;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  color: var(--color-text-sub);
+  text-align: center;
+  text-decoration: none;
+}
+
+.board-switch a.current {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-weight: 700;
 }

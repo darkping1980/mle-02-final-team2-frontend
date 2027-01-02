@@ -2,6 +2,7 @@
 // 페이지 댓글. 답글은 한 단계만 단다.
 // props: boardId, pageId. API: GET·POST·DELETE .../comments
 import { onMounted, ref } from 'vue'
+import SkeletonLines from './SkeletonLines.vue'
 import { usePageComments } from '@/composables/usePageComments'
 
 const props = defineProps({
@@ -9,7 +10,7 @@ const props = defineProps({
   pageId: { type: String, required: true },
 })
 
-const { thread, busy, errorMessage, load, add, remove } = usePageComments(
+const { thread, busy, action, loading, errorMessage, load, add, remove } = usePageComments(
   props.boardId,
   props.pageId,
 )
@@ -38,7 +39,8 @@ onMounted(load)
   <section class="comments">
     <h2>댓글</h2>
     <p v-if="errorMessage" role="alert" class="error">{{ errorMessage }}</p>
-    <ul>
+    <SkeletonLines v-if="loading" :lines="2" />
+    <ul v-else>
       <li v-for="item in thread" :key="item.commentNo" :class="{ reply: item.parentCommentNo }">
         <p v-if="item.deleted" class="meta">삭제한 댓글입니다.</p>
         <template v-else>
@@ -47,7 +49,13 @@ onMounted(load)
           <button v-if="!item.parentCommentNo" type="button" @click="replyTo = item.commentNo">
             답글
           </button>
-          <button v-if="item.canDelete" type="button" @click="confirmRemove(item.commentNo)">
+          <button
+            v-if="item.canDelete"
+            type="button"
+            :class="{ 'is-busy': action === item.commentNo }"
+            :disabled="busy"
+            @click="confirmRemove(item.commentNo)"
+          >
             삭제
           </button>
         </template>
@@ -61,7 +69,14 @@ onMounted(load)
       </p>
       <label class="sr-only" for="comment-input">댓글 내용</label>
       <textarea id="comment-input" v-model="text" rows="3" maxlength="2000"></textarea>
-      <button type="submit" class="btn" :disabled="busy || !text.trim()">등록</button>
+      <button
+        type="submit"
+        class="btn"
+        :class="{ 'is-busy': action === 'add' }"
+        :disabled="busy || !text.trim()"
+      >
+        등록
+      </button>
     </form>
   </section>
 </template>

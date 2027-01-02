@@ -2,8 +2,8 @@
 import { reactive } from 'vue'
 import { dropTarget } from '@/utils/pageTree'
 
-// 줄의 위아래 30%는 앞뒤, 가운데는 안쪽으로 본다.
-const EDGE = 0.3
+// 줄의 위아래 1/4은 앞뒤(순서 바꾸기), 가운데는 안쪽(하위로 넣기)으로 본다.
+const EDGE = 0.25
 
 function zoneOf(event) {
   const box = event.currentTarget.getBoundingClientRect()
