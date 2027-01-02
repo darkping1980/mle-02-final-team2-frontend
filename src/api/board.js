@@ -58,12 +58,12 @@ const attachments = (boardId, pageId) => `${page(boardId, pageId)}/attachments`
 
 export const getAttachments = (boardId, pageId) => requestClient.get(attachments(boardId, pageId))
 
-/** 파일 바이트를 그대로 보낸다. 이름은 접속 로그에 남지 않게 헤더로 보낸다. */
-export const uploadAttachment = (boardId, pageId, file) =>
-  requestClient.post(
+/** 파일 바이트를 그대로 보낸다. 이름은 접속 로그에 남지 않게 헤더로 보낸다. onProgress(0~100) */
+export const uploadAttachment = (boardId, pageId, file, onProgress) =>
+  requestClient.upload(
     attachments(boardId, pageId),
     new Blob([file], { type: 'application/octet-stream' }),
-    { headers: { 'X-File-Name': encodeURIComponent(file.name) } },
+    { headers: { 'X-File-Name': encodeURIComponent(file.name) }, onProgress },
   )
 
 export const deleteAttachment = (boardId, pageId, attachNo) =>

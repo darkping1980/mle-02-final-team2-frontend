@@ -131,8 +131,34 @@
     border-left: 0;
   }
 
-  /* 도구 모음이 여러 줄이라 화면을 가리지 않게 따라오지 않는다 */
+  /* 도구 모음은 화면 아래(키보드 위)에 한 줄로 두고 옆으로 민다 */
   .toolbar {
-    position: static;
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: var(--keyboard, 0px);
+    left: 0;
+    z-index: 6;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: 0;
+  }
+
+  .group {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+
+  .toolbar button {
+    min-width: 40px;
+    height: 40px;
+    white-space: nowrap;
+  }
+
+  /* 마지막 줄이 도구 모음에 가리지 않게 한다 */
+  .editable {
+    margin-bottom: 64px;
   }
 }

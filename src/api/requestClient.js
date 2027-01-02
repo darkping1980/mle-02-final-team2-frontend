@@ -5,6 +5,59 @@ import { toApiError, unwrapData } from './apiEnvelope'
 // 백엔드·외부 API 를 부르는 공통 통신 객체. 백엔드 요청에만 인증 헤더를 붙인다.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
+// 우리 백엔드의 전체 주소. 다른 사이트로 토큰이 나갈 수 있는 주소는 거절한다.
+function backendUrl(endpoint) {
+  if (
+    !BASE_URL ||
+    typeof endpoint !== 'string' ||
+    !endpoint.startsWith('/') ||
+    endpoint.startsWith('//')
+  ) {
+    throw new Error('유효하지 않은 백엔드 요청입니다.')
+  }
+  const base = new URL(BASE_URL, window.location.origin)
+  const target = new URL(`${BASE_URL}${endpoint}`, window.location.origin)
+  if (
+    !['http:', 'https:'].includes(base.protocol) ||
+    base.username ||
+    base.password ||
+    target.origin !== base.origin
+  ) {
+    throw new Error('신뢰할 수 없는 백엔드 요청입니다.')
+  }
+  return target.href
+}
+
+// 파일 올리기. fetch 는 보낸 양을 알려 주지 않아 XMLHttpRequest 를 쓴다. onProgress(0~100)
+function uploadWithProgress(endpoint, blob, { headers = {}, onProgress } = {}) {
+  const url = backendUrl(endpoint)
+  const authorization = authorizationHeader()
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', url)
+    Object.entries({ ...headers, 'Content-Type': blob.type }).forEach(([name, value]) =>
+      xhr.setRequestHeader(name, value),
+    )
+    if (authorization) xhr.setRequestHeader('Authorization', authorization)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onload = () => {
+      if (xhr.status === 401 && authorization) clearSession()
+      let body = null
+      try {
+        body = JSON.parse(xhr.responseText)
+      } catch {
+        // JSON 이 아닌 오류 화면(앞단의 413 등)은 일반 안내로 바꾼다.
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && body) resolve(unwrapData(body))
+      else reject(toApiError(body))
+    }
+    xhr.onerror = () => reject(new Error('파일을 올리지 못했습니다. 연결을 확인하세요.'))
+    xhr.send(blob)
+  })
+}
+
 /**
  * [1. 순수 공통 엔진 (Core Fetch Engine)]
  */
@@ -29,15 +82,7 @@ async function baseFetch(endpoint, options = {}) {
   let targetUrl = endpoint
 
   if (!isExternal) {
-    if (!BASE_URL || typeof endpoint !== 'string' || !endpoint.startsWith('/') || endpoint.startsWith('//')) {
-      throw new Error('유효하지 않은 백엔드 요청입니다.')
-    }
-    const base = new URL(BASE_URL, window.location.origin)
-    const target = new URL(`${BASE_URL}${endpoint}`, window.location.origin)
-    if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || target.origin !== base.origin) {
-      throw new Error('신뢰할 수 없는 백엔드 요청입니다.')
-    }
-    targetUrl = target.href
+    targetUrl = backendUrl(endpoint)
     const authorization = authorizationHeader()
     if (authorization) requestHeaders.set('Authorization', authorization)
   }
@@ -131,6 +176,8 @@ function prepareOptions(body, options = {}) {
 // [3. 외부 공개용 requestClient 객체]
 // get·post·put·delete 는 우리 백엔드용, external 은 외부 주소용이다.
 const requestClient = {
+  upload: uploadWithProgress,
+
   get: (endpoint, options = {}) => baseFetch(endpoint, { ...options, method: 'GET' }),
 
   post: (endpoint, body, options = {}) =>

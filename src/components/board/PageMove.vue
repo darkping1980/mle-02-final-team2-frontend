@@ -12,6 +12,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['move'])
 
+// 마지막에 누른 버튼. 옮기는 동안 그 버튼에 빙글이를 보인다.
+const pressed = ref('')
+function press(name, target) {
+  pressed.value = name
+  emit('move', target)
+}
+const spinning = (name) => props.busy && pressed.value === name
+
 // 지금 상위 페이지. 최상위면 ''
 const currentParent = computed(
   () => props.pages.find((page) => page.boardPageId === props.pageId)?.parentBoardPageId || '',
@@ -28,16 +36,28 @@ const down = computed(() => stepTarget(props.pages, props.pageId, 1))
 
 // 고른 상위 페이지의 맨 뒤로 옮긴다.
 function moveUnder() {
-  emit('move', { parentBoardPageId: parentId.value || null, beforeBoardPageId: null })
+  press('under', { parentBoardPageId: parentId.value || null, beforeBoardPageId: null })
 }
 </script>
 
 <template>
   <div class="move">
-    <button type="button" class="btn" :disabled="busy || !up" @click="emit('move', up)">
+    <button
+      type="button"
+      class="btn"
+      :class="{ 'is-busy': spinning('up') }"
+      :disabled="busy || !up"
+      @click="press('up', up)"
+    >
       위로
     </button>
-    <button type="button" class="btn" :disabled="busy || !down" @click="emit('move', down)">
+    <button
+      type="button"
+      class="btn"
+      :class="{ 'is-busy': spinning('down') }"
+      :disabled="busy || !down"
+      @click="press('down', down)"
+    >
       아래로
     </button>
     <label>
@@ -52,6 +72,7 @@ function moveUnder() {
     <button
       type="button"
       class="btn"
+      :class="{ 'is-busy': spinning('under') }"
       :disabled="busy || parentId === currentParent"
       @click="moveUnder"
     >

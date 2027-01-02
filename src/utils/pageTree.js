@@ -90,6 +90,29 @@ export function parentOptions(pages, pageId) {
   return walk(buildTree(pages), 0)
 }
 
+/** 지금 위치 {parentBoardPageId, beforeBoardPageId}. 옮긴 것을 되돌릴 때 쓴다. */
+export function positionOf(pages, pageId) {
+  const page = pages.find((item) => item.boardPageId === pageId)
+  if (!page) return null
+  const parentId = page.parentBoardPageId ?? null
+  const ids = siblingsOf(pages, parentId).map((item) => item.boardPageId)
+  return { parentBoardPageId: parentId, beforeBoardPageId: ids[ids.indexOf(pageId) + 1] ?? null }
+}
+
+/** target 으로 옮기면 새로 어떤 페이지 안으로 들어가는지. 상위가 그대로거나 최상위면 null */
+export function movedInto(pages, pageId, target) {
+  const parentId = target.parentBoardPageId
+  if (!parentId || parentId === positionOf(pages, pageId)?.parentBoardPageId) return null
+  return pages.find((page) => page.boardPageId === parentId) ?? null
+}
+
+/** 좁은 화면 위쪽의 현재 위치. 상위가 둘 이상이면 바로 위만 남기고 '…' 로 줄인다. */
+export function crumbs(boardName, ancestors, title) {
+  const parents = ancestors.map((page) => page.title)
+  const shown = parents.length > 1 ? ['…', parents.at(-1)] : parents
+  return [boardName, ...shown, title].filter(Boolean)
+}
+
 /** 원 댓글 뒤에 그 답글이 오게 늘어놓는다. */
 export function threadComments(comments) {
   const tops = comments.filter((comment) => comment.parentCommentNo == null)

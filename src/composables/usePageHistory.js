@@ -8,6 +8,9 @@ export function usePageHistory(boardId, pageId) {
   // 미리 보는 버전의 내용. 안 골랐으면 null
   const selected = ref(null)
   const errorMessage = ref('')
+  const loading = ref(true)
+  // 불러오는 중인 버전 번호. 없으면 0
+  const opening = ref(0)
 
   async function run(task) {
     errorMessage.value = ''
@@ -21,12 +24,16 @@ export function usePageHistory(boardId, pageId) {
   const load = () =>
     run(async () => {
       versions.value = (await getVersions(boardId, pageId)) ?? []
-    })
+    }).then(() => (loading.value = false))
 
-  const select = (versionNo) =>
-    run(async () => {
+  const select = async (versionNo) => {
+    if (opening.value) return
+    opening.value = versionNo
+    await run(async () => {
       selected.value = await getVersion(boardId, pageId, versionNo)
     })
+    opening.value = 0
+  }
 
-  return { versions, selected, errorMessage, load, select }
+  return { versions, selected, loading, opening, errorMessage, load, select }
 }

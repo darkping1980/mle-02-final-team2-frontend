@@ -44,3 +44,23 @@
 .btn-danger:hover:not(:disabled) {
   background: #fef2f2;
 }
+
+/* 요청을 보내는 중인 버튼: 글자 옆에 작은 빙글이 */
+.is-busy::after {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 6px;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
