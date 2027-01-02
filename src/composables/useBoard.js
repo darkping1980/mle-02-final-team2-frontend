@@ -45,6 +45,7 @@ export function useBoard() {
   async function loadBoards() {
     try {
       boards.value = (await getBoards()) ?? []
+      if (!boards.value.length) treeError.value = '볼 수 있는 게시판이 없습니다.'
       openFirstBoard()
     } catch (error) {
       treeError.value = error.message

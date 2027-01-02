@@ -1,10 +1,11 @@
 <script setup>
 // 페이지 아래의 첨부 목록. 본문 그림도 여기에 나온다.
-// props: attachments, uploading, error. emit: upload(파일), remove(첨부 번호), download(첨부)
+// props: attachments, canUpload, uploading, error. emit: upload(파일), remove(첨부 번호), download(첨부)
 import { ACCEPT, formatSize, isImageName } from '@/utils/attach'
 
 defineProps({
   attachments: { type: Array, required: true },
+  canUpload: { type: Boolean, default: false },
   uploading: { type: Number, default: 0 },
   error: { type: String, default: '' },
 })
@@ -47,7 +48,7 @@ function confirmRemove(item) {
         </button>
       </li>
     </ul>
-    <label class="btn">
+    <label v-if="canUpload" class="btn">
       파일 올리기
       <input type="file" class="sr-only" multiple :accept="ACCEPT" @change="choose" />
     </label>
