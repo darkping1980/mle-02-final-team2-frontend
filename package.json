@@ -11,6 +11,9 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@tiptap/pm": "^3.35.4",
+    "@tiptap/starter-kit": "^3.35.4",
+    "@tiptap/vue-3": "^3.35.4",
     "markdown-it": "^14.5.0",
     "pinia": "^3.0.4",
     "qrcode": "^1.5.4",
