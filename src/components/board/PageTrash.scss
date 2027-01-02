@@ -50,8 +50,15 @@ li {
   overflow-wrap: anywhere;
 }
 
-li .btn {
+.buttons {
+  display: flex;
   flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.notice {
+  color: var(--color-primary-dark);
+  font-size: 0.9rem;
 }
 
 .empty {
