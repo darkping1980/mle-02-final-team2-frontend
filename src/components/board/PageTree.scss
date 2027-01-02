@@ -28,3 +28,20 @@ a.router-link-exact-active {
   color: var(--color-primary-dark);
   font-weight: 700;
 }
+
+/* 끌어서 놓기: 앞뒤는 선, 안쪽은 테두리로 자리를 보여 준다 */
+a.dragging {
+  opacity: 0.5;
+}
+
+a.drop-before {
+  box-shadow: inset 0 2px 0 var(--color-primary);
+}
+
+a.drop-after {
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+
+a.drop-inside {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}

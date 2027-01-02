@@ -29,6 +29,67 @@ export function ancestorsOf(pages, pageId) {
   return path
 }
 
+// 같은 상위를 가진 페이지들 (서버가 준 순서)
+const siblingsOf = (pages, parentId) =>
+  pages.filter((page) => (page.parentBoardPageId ?? null) === parentId)
+
+/** 페이지 아래의 모든 하위 페이지 ID */
+export function descendantIds(pages, pageId) {
+  const found = new Set()
+  const queue = [pageId]
+  while (queue.length) {
+    const parentId = queue.shift()
+    for (const page of siblingsOf(pages, parentId)) {
+      if (page.boardPageId === pageId || found.has(page.boardPageId)) continue
+      found.add(page.boardPageId)
+      queue.push(page.boardPageId)
+    }
+  }
+  return found
+}
+
+/**
+ * 끌던 페이지를 다른 페이지의 앞('before'), 안('inside'), 뒤('after')에 놓았을 때의 위치
+ * {parentBoardPageId, beforeBoardPageId}. 자기 자신이나 하위 페이지에는 놓을 수 없어 null
+ */
+export function dropTarget(pages, dragId, overId, zone) {
+  const over = pages.find((page) => page.boardPageId === overId)
+  if (!over || dragId === overId || descendantIds(pages, dragId).has(overId)) return null
+  if (zone === 'inside') return { parentBoardPageId: overId, beforeBoardPageId: null }
+
+  const parentId = over.parentBoardPageId ?? null
+  const ids = siblingsOf(pages, parentId)
+    .map((page) => page.boardPageId)
+    .filter((id) => id !== dragId)
+  const index = ids.indexOf(overId) + (zone === 'after' ? 1 : 0)
+  return { parentBoardPageId: parentId, beforeBoardPageId: ids[index] ?? null }
+}
+
+/** 같은 층에서 한 칸 위(-1)나 아래(1)로 옮길 위치. 끝이라 옮길 수 없으면 null */
+export function stepTarget(pages, pageId, step) {
+  const page = pages.find((item) => item.boardPageId === pageId)
+  if (!page) return null
+  const parentId = page.parentBoardPageId ?? null
+  const ids = siblingsOf(pages, parentId).map((item) => item.boardPageId)
+  const next = ids.indexOf(pageId) + step
+  if (next < 0 || next >= ids.length) return null
+  const rest = ids.filter((id) => id !== pageId)
+  return { parentBoardPageId: parentId, beforeBoardPageId: rest[next] ?? null }
+}
+
+/** 상위로 고를 수 있는 페이지를 트리 순서로. [{boardPageId, title, depth}] */
+export function parentOptions(pages, pageId) {
+  const excluded = descendantIds(pages, pageId).add(pageId)
+  const walk = (nodes, depth) =>
+    nodes
+      .filter((node) => !excluded.has(node.boardPageId))
+      .flatMap((node) => [
+        { boardPageId: node.boardPageId, title: node.title, depth },
+        ...walk(node.children, depth + 1),
+      ])
+  return walk(buildTree(pages), 0)
+}
+
 /** 원 댓글 뒤에 그 답글이 오게 늘어놓는다. */
 export function threadComments(comments) {
   const tops = comments.filter((comment) => comment.parentCommentNo == null)

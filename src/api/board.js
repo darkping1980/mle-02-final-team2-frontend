@@ -30,6 +30,14 @@ export const deletePage = (boardId, pageId, versionNo) =>
 export const restorePage = (boardId, pageId) =>
   requestClient.post(`${page(boardId, pageId)}/restore`)
 
+/** body: {parentBoardPageId, beforeBoardPageId} */
+export const movePage = (boardId, pageId, body) =>
+  requestClient.put(`${page(boardId, pageId)}/position`, body)
+
+/** 휴지통의 페이지 영구 삭제(관리자). {pageCount, attachCount} */
+export const purgePage = (boardId, pageId) =>
+  requestClient.delete(`${page(boardId, pageId)}/permanent`)
+
 export const getVersions = (boardId, pageId) =>
   requestClient.get(`${page(boardId, pageId)}/versions`)
 

@@ -1,7 +1,7 @@
 // 게시판과 페이지 트리의 상태. 주소의 boardId 가 바뀌면 다시 받는다.
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getBoards, getDeletedPages, getPages, restorePage } from '@/api/board'
+import { getBoards, getDeletedPages, getPages, movePage, purgePage, restorePage } from '@/api/board'
 import { buildTree } from '@/utils/pageTree'
 
 /** 게시판 목록, 지금 게시판의 트리, 삭제한 페이지를 돌려준다. */
@@ -14,6 +14,9 @@ export function useBoard() {
   const pages = ref([])
   const deletedPages = ref([])
   const treeError = ref('')
+  // 이동에 실패한 이유. 목록을 다시 받아도 남아 있다.
+  const moveError = ref('')
+  const moving = ref(false)
   // 휴지통 안에 보여 줄 복구 실패 안내
   const trashError = ref('')
   const boardId = computed(() => route.params.boardId || '')
@@ -66,10 +69,38 @@ export function useBoard() {
     }
   }
 
+  // 페이지를 옮기고 목록을 다시 받는다. 다른 사람이 먼저 바꿨으면 안내만 남기고 새 목록을 보여 준다.
+  async function move(pageId, target) {
+    if (moving.value) return
+    moving.value = true
+    moveError.value = ''
+    try {
+      await movePage(boardId.value, pageId, target)
+    } catch (error) {
+      moveError.value = error.message
+    }
+    await loadPages()
+    moving.value = false
+  }
+
+  // 휴지통의 페이지를 영구 삭제한다. 성공하면 {pageCount, attachCount}, 실패하면 null
+  async function purge(pageId) {
+    trashError.value = ''
+    try {
+      const result = await purgePage(boardId.value, pageId)
+      await loadPages()
+      return result
+    } catch (error) {
+      trashError.value = error.message
+      return null
+    }
+  }
+
   // 처음 한 번, 그리고 boardId 가 바뀔 때 실행된다. 머리글의 '게시판'을 다시 누르면 boardId 가 빈다.
   watch(
     boardId,
     () => {
+      moveError.value = ''
       openFirstBoard()
       loadPages()
     },
@@ -77,5 +108,19 @@ export function useBoard() {
   )
   loadBoards()
 
-  return { boards, boardId, pages, tree, deletedPages, treeError, trashError, loadPages, restore }
+  return {
+    boards,
+    boardId,
+    pages,
+    tree,
+    deletedPages,
+    treeError,
+    trashError,
+    moveError,
+    moving,
+    loadPages,
+    restore,
+    move,
+    purge,
+  }
 }
