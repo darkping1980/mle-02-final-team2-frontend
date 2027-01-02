@@ -2,13 +2,51 @@
 .board {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: 24px;
+  align-items: start;
+  gap: var(--space-4);
   text-align: left;
 }
 
-aside {
-  padding-right: var(--space-3);
-  border-right: 1px solid var(--color-line);
+/* 목록과 본문을 흰 상자로 나눈다 */
+aside,
+article {
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-3);
+  background: #fff;
+}
+
+article {
+  min-height: 320px;
+  padding: 24px;
+}
+
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+h1 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.new-page {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+
+.list-toggle {
+  display: none;
 }
 
 .path a {
@@ -33,12 +71,12 @@ aside {
   margin: var(--space-3) 0;
 }
 
-.btn:disabled {
-  cursor: default;
-  opacity: 0.5;
+.meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
 }
 
-.meta,
 .empty {
   color: var(--color-text-muted);
 }
@@ -47,15 +85,31 @@ aside {
   color: var(--color-error);
 }
 
-/* 좁은 화면: 트리를 위로 올린다 */
+/* 좁은 화면: 목록을 위로 올리고 접는다 */
 @media (max-width: 768px) {
   .board {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  aside {
-    padding: 0 0 var(--space-3);
-    border-right: 0;
-    border-bottom: 1px solid var(--color-line);
+  aside,
+  article {
+    padding: var(--space-3);
+  }
+
+  .side-head {
+    margin-bottom: 0;
+  }
+
+  .list-toggle {
+    display: inline-block;
+  }
+
+  .side-body {
+    display: none;
+  }
+
+  .side-body.open {
+    display: block;
+    margin-top: var(--space-3);
   }
 }

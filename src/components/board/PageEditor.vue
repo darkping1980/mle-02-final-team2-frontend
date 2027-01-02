@@ -61,17 +61,23 @@ const editor = useEditor({
   onUpdate: ({ editor: current }) => emit('change', JSON.stringify(current.getJSON())),
 })
 
-// 도구 모음: [표시, 설명, 켜져 있는지 볼 이름과 옵션, 실행할 명령]
-const tools = [
-  ['H1', '제목 1', ['heading', { level: 1 }], (c) => c.toggleHeading({ level: 1 })],
-  ['H2', '제목 2', ['heading', { level: 2 }], (c) => c.toggleHeading({ level: 2 })],
-  ['H3', '제목 3', ['heading', { level: 3 }], (c) => c.toggleHeading({ level: 3 })],
-  ['B', '굵게', ['bold'], (c) => c.toggleBold()],
-  ['I', '기울임', ['italic'], (c) => c.toggleItalic()],
-  ['• 목록', '글머리 목록', ['bulletList'], (c) => c.toggleBulletList()],
-  ['1. 목록', '번호 목록', ['orderedList'], (c) => c.toggleOrderedList()],
-  ['인용', '인용', ['blockquote'], (c) => c.toggleBlockquote()],
-  ['코드', '코드 블록', ['codeBlock'], (c) => c.toggleCodeBlock()],
+// 도구 모음. 묶음마다 구분선을 둔다: [표시, 설명, 켜져 있는지 볼 이름과 옵션, 실행할 명령]
+const toolGroups = [
+  [
+    ['H1', '제목 1', ['heading', { level: 1 }], (c) => c.toggleHeading({ level: 1 })],
+    ['H2', '제목 2', ['heading', { level: 2 }], (c) => c.toggleHeading({ level: 2 })],
+    ['H3', '제목 3', ['heading', { level: 3 }], (c) => c.toggleHeading({ level: 3 })],
+  ],
+  [
+    ['B', '굵게', ['bold'], (c) => c.toggleBold()],
+    ['I', '기울임', ['italic'], (c) => c.toggleItalic()],
+  ],
+  [
+    ['• 목록', '글머리 목록', ['bulletList'], (c) => c.toggleBulletList()],
+    ['1. 목록', '번호 목록', ['orderedList'], (c) => c.toggleOrderedList()],
+    ['인용', '인용', ['blockquote'], (c) => c.toggleBlockquote()],
+    ['코드', '코드 블록', ['codeBlock'], (c) => c.toggleCodeBlock()],
+  ],
 ]
 // 커서가 표 안에 있을 때 보이는 도구
 const tableTools = [
@@ -89,30 +95,34 @@ const apply = (command) => command(editor.value.chain().focus()).run()
 <template>
   <div class="editor" :class="{ editable }">
     <div v-if="editable && editor" class="toolbar" role="toolbar" aria-label="서식">
-      <button
-        v-for="[label, name, state, command] in tools"
-        :key="name"
-        type="button"
-        :title="name"
-        :aria-label="name"
-        :aria-pressed="editor.isActive(...state)"
-        @click="apply(command)"
-      >
-        {{ label }}
-      </button>
-      <button v-if="!editor.isActive('table')" type="button" @click="apply(insertTable)">
-        표 넣기
-      </button>
-      <template v-else>
+      <div v-for="(group, index) in toolGroups" :key="index" class="group">
         <button
-          v-for="[label, command] in tableTools"
-          :key="label"
+          v-for="[label, name, state, command] in group"
+          :key="name"
           type="button"
+          :title="name"
+          :aria-label="name"
+          :aria-pressed="editor.isActive(...state)"
           @click="apply(command)"
         >
           {{ label }}
         </button>
-      </template>
+      </div>
+      <div class="group">
+        <button v-if="!editor.isActive('table')" type="button" @click="apply(insertTable)">
+          표 넣기
+        </button>
+        <template v-else>
+          <button
+            v-for="[label, command] in tableTools"
+            :key="label"
+            type="button"
+            @click="apply(command)"
+          >
+            {{ label }}
+          </button>
+        </template>
+      </div>
     </div>
     <EditorContent :editor="editor" />
   </div>

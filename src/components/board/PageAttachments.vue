@@ -23,18 +23,26 @@ function confirmRemove(item) {
 
 <template>
   <section class="attachments">
-    <h2>첨부</h2>
+    <h2>
+      첨부 <span class="meta">{{ attachments.length || '' }}</span>
+    </h2>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
-    <ul>
+    <p v-if="!attachments.length" class="meta">첨부한 파일이 없습니다.</p>
+    <ul v-else>
       <li v-for="item in attachments" :key="item.attachNo">
         <button type="button" class="link" @click="$emit('download', item)">
           {{ item.fileName }}
         </button>
-        <span class="meta">
+        <span class="meta info">
           {{ isImageName(item.fileName) ? '그림 · ' : '' }}{{ formatSize(item.fileSize) }} ·
           {{ item.createUserNm || '회원' }}
         </span>
-        <button v-if="item.canDelete" type="button" class="link" @click="confirmRemove(item)">
+        <button
+          v-if="item.canDelete"
+          type="button"
+          class="link remove"
+          @click="confirmRemove(item)"
+        >
           삭제
         </button>
       </li>
