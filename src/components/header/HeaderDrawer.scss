@@ -1,22 +1,16 @@
 // HeaderDrawer.vue 전용
+/* 세 줄은 글자(☰)로 그린다. 배경색으로 칠한 선은 브라우저의 강제 다크 모드에서 사라질 수 있다. */
 .hamburger {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
   width: 40px;
   height: 40px;
-  padding: 0 9px;
+  padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2);
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.2rem;
+  line-height: 1;
   cursor: pointer;
-}
-
-.hamburger span {
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-text);
 }
 
 /* 오른쪽 끝에 붙는 옆 메뉴 */

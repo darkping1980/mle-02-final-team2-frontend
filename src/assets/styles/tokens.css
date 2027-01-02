@@ -1,5 +1,7 @@
 /* 여러 곳에서 같이 쓰는 색·간격·모서리. main.js 에서 한 번 가져온다. */
 :root {
+  /* 밝은 화면과 어두운 화면을 모두 직접 그린다. 브라우저가 색을 임의로 뒤집지 않게 알린다. */
+  color-scheme: light dark;
   --color-primary: #4338ca; /* 주 버튼, 초점 테두리 */
   --color-primary-dark: #3730a3; /* 강조 글자, 마우스 올림 */
   --color-primary-soft: #e0e7ff; /* 선택한 줄, 배지 바탕 */
@@ -10,10 +12,62 @@
   --color-line: #e2e8f0; /* 구분선, 비활성 바탕 */
   --color-error: #b91c1c; /* 오류 */
   --color-warning: #92400e; /* 주의 */
+  --color-primary-hover: #3730a3; /* 주 버튼에 마우스를 올린 바탕 */
+  --color-primary-text: #4338ca; /* 주색 글자 */
+  --color-primary-faint: #eef2ff; /* 옅은 강조 바탕 */
+  --color-primary-border: #c7d2fe; /* 옅은 강조 테두리 */
+  --color-row-hover: #f5f3ff; /* 표의 줄에 마우스를 올린 바탕 */
+  --color-bg: #f8fafc; /* 화면 바탕 */
+  --color-surface: #fff; /* 상자·머리글·창 바탕 */
+  --color-surface-sub: #f8fafc; /* 도구 모음 바탕 */
+  --color-fill: #f1f5f9; /* 옅은 채움 */
+  --color-text-strong: #334155; /* 진한 보조 글자 */
+  --color-error-soft: #fef2f2; /* 오류 바탕 */
+  --color-error-badge: #fee2e2; /* 거절 배지 바탕 */
+  --color-error-strong: #991b1b; /* 거절 배지 글자 */
+  --color-error-border: #fecaca; /* 오류 상자 테두리 */
+  --color-success: #166534; /* 승인 글자·테두리 */
+  --color-success-soft: #dcfce7; /* 승인 배지 바탕 */
+  --color-warning-soft: #fef3c7; /* 주의 바탕 */
+  --color-toast-link: #a5b4fc; /* 어두운(밝은) 안내 상자 안의 누를 글자 */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --radius-2: 8px;
   --radius-3: 12px;
+}
+
+/* 휴대전화·PC 가 다크 모드일 때 색만 바꾼다. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #6366f1;
+    --color-primary-dark: #c7d2fe;
+    --color-primary-soft: #343a6b;
+    --color-text: #e2e8f0;
+    --color-text-sub: #cbd5e1;
+    --color-text-muted: #94a3b8;
+    --color-border: #52627a;
+    --color-line: #334155;
+    --color-error: #fca5a5;
+    --color-warning: #fcd34d;
+    --color-primary-hover: #4f46e5;
+    --color-primary-text: #a5b4fc;
+    --color-primary-faint: #262b4d;
+    --color-primary-border: #4f56b3;
+    --color-row-hover: #273449;
+    --color-bg: #0f172a;
+    --color-surface: #1e293b;
+    --color-surface-sub: #273449;
+    --color-fill: #273449;
+    --color-text-strong: #dbe3ee;
+    --color-error-soft: #3f1d22;
+    --color-error-badge: #4c1d24;
+    --color-error-strong: #fecaca;
+    --color-error-border: #7f1d1d;
+    --color-success: #86efac;
+    --color-success-soft: #14392a;
+    --color-warning-soft: #422f10;
+    --color-toast-link: #4338ca;
+  }
 }

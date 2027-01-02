@@ -9,7 +9,7 @@
 /* 파일을 끌어온 동안 */
 .dragging {
   border-color: var(--color-primary);
-  background: #eef2ff;
+  background: var(--color-primary-faint);
 }
 
 .pickers {
@@ -64,7 +64,7 @@ label:focus-within {
   width: 150px;
   height: 150px;
   border-radius: var(--radius-2);
-  background: #f1f5f9;
+  background: var(--color-fill);
 }
 
 img {

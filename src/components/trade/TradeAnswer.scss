@@ -39,7 +39,7 @@
 
 /* 답변 본문: v-html 안의 요소라 :deep() 으로 꾸민다 */
 .markdown {
-  color: #334155;
+  color: var(--color-text-strong);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
