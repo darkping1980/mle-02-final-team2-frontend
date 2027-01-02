@@ -11,6 +11,8 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@tiptap/extension-image": "^3.35.4",
+    "@tiptap/extension-table": "^3.35.4",
     "@tiptap/pm": "^3.35.4",
     "@tiptap/starter-kit": "^3.35.4",
     "@tiptap/vue-3": "^3.35.4",

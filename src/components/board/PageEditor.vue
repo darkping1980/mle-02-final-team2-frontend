@@ -1,27 +1,44 @@
 <script setup>
 // Tiptap 편집기. 본문은 Tiptap JSON 문자열로 주고받고 HTML 문자열은 쓰지 않는다.
-// props: content(처음 내용), editable. emit: change(바뀐 JSON 문자열)
+// props: content(처음 내용), editable, upload(파일 → {src, fileName, isImage} 또는 null)
+// emit: change(바뀐 JSON 문자열)
 // content 가 바뀌어도 따라가지 않는다. 부모가 key 를 바꿔 다시 만든다.
-import { ref } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
+import { TableKit } from '@tiptap/extension-table'
+import AttachImage from './attachImage'
 import { isFileOnly } from '@/utils/pageContent'
 
 const props = defineProps({
   content: { type: String, required: true },
   editable: { type: Boolean, default: false },
+  upload: { type: Function, default: null },
 })
 const emit = defineEmits(['change'])
 
-// 파일을 넣으려 했는지. 한 번 막으면 안내를 계속 보인다.
-const fileBlocked = ref(false)
-
-// 1단계는 이미지·파일을 받지 않는다. 브라우저가 파일을 넣거나 여는 기본 동작까지 막는다.
-function blockFile(event, data) {
-  if (!isFileOnly(data)) return false
+// 글 없이 파일만 붙여넣거나 끌어놓으면 올린다. 브라우저가 파일을 넣거나 여는 기본 동작은 막는다.
+function takeFiles(view, event, data, isDrop) {
+  // 본문 안에서 끌어 옮기는 것은 편집기에 맡긴다.
+  if (view.dragging || !isFileOnly(data)) return false
   event.preventDefault()
-  fileBlocked.value = true
+  if (!props.editable || !props.upload) return true
+  if (isDrop) {
+    const at = view.posAtCoords({ left: event.clientX, top: event.clientY })
+    if (at) editor.value.commands.setTextSelection(at.pos)
+  }
+  addFiles(Array.from(data.files))
   return true
+}
+
+// 그림은 올린 뒤 본문에 넣는다. 다른 파일은 첨부 목록에만 생긴다.
+async function addFiles(files) {
+  for (const file of files) {
+    const saved = await props.upload(file)
+    if (saved?.isImage && !editor.value.isDestroyed) {
+      const image = { type: 'image', attrs: { src: saved.src, alt: saved.fileName } }
+      editor.value.commands.insertContentAt(editor.value.state.selection.to, image)
+    }
+  }
 }
 
 // 편집기. 화면에서 사라질 때 useEditor 가 정리한다.
@@ -29,11 +46,16 @@ const editor = useEditor({
   content: JSON.parse(props.content),
   editable: props.editable,
   // 읽는 중에는 링크를 새 창으로 열고, 편집 중에는 눌러도 이동하지 않는다.
-  extensions: [StarterKit.configure({ link: { openOnClick: !props.editable } })],
+  extensions: [
+    StarterKit.configure({ link: { openOnClick: !props.editable } }),
+    // 넓은 표는 감싼 상자 안에서 가로로 스크롤한다.
+    TableKit.configure({ table: { resizable: false, renderWrapper: true } }),
+    AttachImage,
+  ],
   editorProps: {
     handleDOMEvents: {
-      paste: (view, event) => blockFile(event, event.clipboardData),
-      drop: (view, event) => blockFile(event, event.dataTransfer),
+      paste: (view, event) => takeFiles(view, event, event.clipboardData, false),
+      drop: (view, event) => takeFiles(view, event, event.dataTransfer, true),
     },
   },
   onUpdate: ({ editor: current }) => emit('change', JSON.stringify(current.getJSON())),
@@ -51,6 +73,16 @@ const tools = [
   ['인용', '인용', ['blockquote'], (c) => c.toggleBlockquote()],
   ['코드', '코드 블록', ['codeBlock'], (c) => c.toggleCodeBlock()],
 ]
+// 커서가 표 안에 있을 때 보이는 도구
+const tableTools = [
+  ['행 추가', (c) => c.addRowAfter()],
+  ['행 삭제', (c) => c.deleteRow()],
+  ['열 추가', (c) => c.addColumnAfter()],
+  ['열 삭제', (c) => c.deleteColumn()],
+  ['머리글 행', (c) => c.toggleHeaderRow()],
+  ['표 삭제', (c) => c.deleteTable()],
+]
+const insertTable = (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })
 const apply = (command) => command(editor.value.chain().focus()).run()
 </script>
 
@@ -68,8 +100,20 @@ const apply = (command) => command(editor.value.chain().focus()).run()
       >
         {{ label }}
       </button>
+      <button v-if="!editor.isActive('table')" type="button" @click="apply(insertTable)">
+        표 넣기
+      </button>
+      <template v-else>
+        <button
+          v-for="[label, command] in tableTools"
+          :key="label"
+          type="button"
+          @click="apply(command)"
+        >
+          {{ label }}
+        </button>
+      </template>
     </div>
-    <p v-if="fileBlocked" role="status" class="notice">이미지와 파일은 아직 넣을 수 없습니다.</p>
     <EditorContent :editor="editor" />
   </div>
 </template>

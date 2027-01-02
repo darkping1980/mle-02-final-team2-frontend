@@ -152,6 +152,7 @@ docs/            주석 가이드
 | `trade/FollowUpQuestions.vue` | 되묻는 질문과 답 버튼입니다 |
 | `trade/EvidenceList.vue` | 근거 목록입니다 |
 | `board/PageTree.vue`, `board/PageEditor.vue` | 게시판의 페이지 트리와 편집기(Tiptap)입니다 |
+| `board/PageAttachments.vue`, `board/attachImage.js` | 첨부 목록과 본문 그림입니다 |
 | `board/PageTrash.vue` | 삭제한 페이지를 보고 복구하는 휴지통입니다 |
 | `board/PageHistory.vue`, `board/PageComments.vue` | 페이지의 버전 이력과 댓글입니다 |
 
@@ -171,6 +172,7 @@ docs/            주석 가이드
 | `useAdminMembers.js` | 회원 목록과 승인·거절입니다 |
 | `useAdminOtp.js` | OTP 등록·확인 단계입니다 |
 | `useBoard.js`, `useBoardPage.js` | 게시판 트리와 페이지의 저장·삭제·복구입니다 |
+| `usePageAttachments.js` | 첨부 올리기·받기·삭제입니다 |
 | `usePageHistory.js`, `usePageComments.js` | 버전 이력과 댓글입니다 |
 
 **다른 폴더와의 연결:** `components`·`views` 가 가져다 쓰고, 서버 요청은 `api`, 계산은 `utils`, 토큰은 `auth` 에 맡깁니다.
@@ -212,6 +214,7 @@ docs/            주석 가이드
 | `evidenceText.js` | 근거 원문의 줄바꿈을 문단으로 정리합니다 |
 | `menu.js` | 머리글 메뉴를 고르고 불러옵니다 |
 | `markdown.js` | 답의 Markdown(간단한 글 꾸밈 문법)을 HTML 로 바꿉니다 |
+| `attach.js` | 첨부 형식·크기 제한과 본문 그림 주소 판정입니다 |
 | `pageContent.js` | 게시판 본문 크기 제한과 파일 붙여넣기 판정입니다 |
 | `pageTree.js` | 게시판 트리, 상위 경로, 댓글 순서를 만듭니다 |
 | `photo.js` | 줄일 크기, 읽은 결과 합치기, 질문 글을 만듭니다 |
@@ -284,6 +287,7 @@ docs/            주석 가이드
 | `evidence-text.test.js` | 근거 원문 정리를 확인합니다 |
 | `markdown.test.js` | 답의 Markdown 변환을 확인합니다 |
 | `member.test.js`, `member-list.test.js` | 권한 판정과 회원 목록 표시 규칙을 확인합니다 |
+| `attach.test.js` | 첨부 제한과 그림 주소 판정을 확인합니다 |
 | `page-content.test.js` | 본문 크기와 파일 판정을 확인합니다 |
 | `page-tree.test.js` | 게시판 트리와 댓글 순서를 확인합니다 |
 | `photo.test.js` | 사진 계산을 확인합니다 |

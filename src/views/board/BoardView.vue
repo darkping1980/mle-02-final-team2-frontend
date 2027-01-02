@@ -8,6 +8,8 @@ import PageTrash from '@/components/board/PageTrash.vue'
 import PageEditor from '@/components/board/PageEditor.vue'
 import PageHistory from '@/components/board/PageHistory.vue'
 import PageComments from '@/components/board/PageComments.vue'
+import PageAttachments from '@/components/board/PageAttachments.vue'
+import { usePageAttachments } from '@/composables/usePageAttachments'
 import { useBoard } from '@/composables/useBoard'
 import { useBoardPage } from '@/composables/useBoardPage'
 import { ancestorsOf } from '@/utils/pageTree'
@@ -17,6 +19,9 @@ const { boards, boardId, pages, tree, deletedPages, treeError, loadPages, restor
 const { page, draft, revision, dirty, busy, conflict, errorMessage, pageId, ...actions } =
   useBoardPage(loadPages)
 const { load, startEdit, change, save, add, remove, cancel } = actions
+
+const { attachments, uploading, attachError, ...attach } = usePageAttachments(boardId, pageId)
+const { upload, remove: removeAttach, download } = attach
 
 // 이력을 펼쳤는지. 다른 페이지로 가면 닫는다.
 const showHistory = ref(false)
@@ -113,7 +118,12 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             @input="change({ title: $event.target.value })"
           />
           <div class="actions">
-            <button type="button" class="btn" :disabled="busy || !draft.title.trim()" @click="save">
+            <button
+              type="button"
+              class="btn"
+              :disabled="busy || uploading > 0 || !draft.title.trim()"
+              @click="save"
+            >
               저장
             </button>
             <button type="button" class="btn" :disabled="busy" @click="cancel">취소</button>
@@ -122,6 +132,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             :key="revision"
             editable
             :content="draft.contentTxt"
+            :upload="upload"
             @change="change({ contentTxt: $event })"
           />
         </template>
@@ -156,8 +167,22 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             can-edit
             @use="useVersion"
           />
-          <PageComments :key="page.boardPageId" :board-id="boardId" :page-id="page.boardPageId" />
         </template>
+
+        <PageAttachments
+          :attachments="attachments"
+          :uploading="uploading"
+          :error="attachError"
+          @upload="upload"
+          @remove="removeAttach"
+          @download="download"
+        />
+        <PageComments
+          v-if="!draft"
+          :key="page.boardPageId"
+          :board-id="boardId"
+          :page-id="page.boardPageId"
+        />
       </template>
     </article>
   </div>
