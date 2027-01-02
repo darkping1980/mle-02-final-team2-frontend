@@ -23,6 +23,16 @@ li {
   overflow-wrap: anywhere;
 }
 
+/* 세율 표 위의 참고 문구 */
+.year-notice {
+  margin: 8px 0 0;
+  color: var(--color-error);
+  font-size: 0.95rem;
+  font-weight: 700;
+  word-break: keep-all;
+  line-height: 1.5;
+}
+
 /* 좁은 화면에서는 표만 가로로 스크롤한다 */
 .table {
   margin-top: 6px;
