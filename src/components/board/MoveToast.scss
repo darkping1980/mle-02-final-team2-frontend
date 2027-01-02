@@ -11,7 +11,7 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-2);
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-surface);
   font-size: 0.9rem;
   white-space: nowrap;
   transform: translateX(-50%);
@@ -26,7 +26,7 @@ button {
   flex-shrink: 0;
   border: 0;
   background: none;
-  color: #a5b4fc;
+  color: var(--color-toast-link);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

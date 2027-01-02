@@ -8,6 +8,8 @@
 /* 버튼을 불러오는 동안 헤더 높이가 흔들리지 않게 자리를 잡아 둔다. */
 .button-slot {
   min-height: 40px;
+  /* 구글 버튼은 다른 창(iframe)이라 다크 모드에서 뒤에 흰 상자가 생기지 않게 밝은 쪽으로 맞춘다 */
+  color-scheme: light;
 }
 
 .pending {

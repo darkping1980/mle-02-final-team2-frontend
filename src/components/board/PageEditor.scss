@@ -2,7 +2,7 @@
 .editor.editable {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 /* 긴 글을 쓸 때도 도구가 보이게 위에 붙인다 */
@@ -16,7 +16,7 @@
   padding: var(--space-2);
   border-bottom: 1px solid var(--color-line);
   border-radius: var(--radius-2) var(--radius-2) 0 0;
-  background: #f8fafc;
+  background: var(--color-surface-sub);
 }
 
 .group {
@@ -122,6 +122,19 @@
 /* 여러 칸을 골랐을 때 */
 .editor :deep(.selectedCell) {
   background: var(--color-primary-soft);
+}
+
+/* 다크 모드: 저장된 글자색·배경색은 밝은 화면 기준이라 읽히게만 보정한다. 저장 값은 그대로다 */
+@media (prefers-color-scheme: dark) {
+  /* 형광펜 위에서는 어두운 글자. 글자색을 함께 고른 곳은 그 색이 우선한다 */
+  .editor :deep([style*='background-color']) {
+    color: #1e293b;
+  }
+
+  /* 고른 글자색은 밝게 섞어 보인다 */
+  .editor :deep([style^='color']:not([style*='background-color'])) {
+    -webkit-text-fill-color: color-mix(in srgb, currentcolor 55%, #fff);
+  }
 }
 
 /* 좁은 화면: 묶음이 줄 앞에 오면 구분선이 어색해 간격만 둔다 */

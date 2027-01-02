@@ -30,7 +30,7 @@ onUnmounted(() => wide.removeEventListener('change', close))
   <!-- 부모가 주는 class 가 붙도록 하나로 감싼다. -->
   <div>
     <button type="button" class="hamburger" aria-label="메뉴 열기" @click="dialog.showModal()">
-      <span></span><span></span><span></span>
+      ☰
     </button>
     <dialog ref="dialog" aria-label="메뉴" @click="closeOutside">
       <div class="panel">
