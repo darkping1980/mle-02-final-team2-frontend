@@ -9,11 +9,18 @@ import { getMe } from '@/api/auth'
 import MainView from '../views/main/MainView.vue'
 import AdminMembersView from '../views/admin/AdminMembersView.vue'
 import AdminOtpView from '../views/admin/AdminOtpView.vue'
+import BoardView from '../views/board/BoardView.vue'
 
 // 로그인이 필요한 화면은 meta: { requiresAuth: true } 를 지정한다.
 const routes = [
   { path: '/', redirect: '/main' },
   { path: '/main', name: 'Main', component: MainView },
+  {
+    path: '/board/:boardId?/:boardPageId?',
+    name: 'Board',
+    component: BoardView,
+    meta: { requiresAuth: true },
+  },
   {
     path: '/admin/members',
     name: 'AdminMembers',

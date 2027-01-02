@@ -1,0 +1,79 @@
+// BoardView.vue 전용
+.board {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  text-align: left;
+}
+
+aside {
+  padding-right: var(--space-3);
+  border-right: 1px solid var(--color-line);
+}
+
+aside ul {
+  padding: 0;
+  list-style: none;
+}
+
+aside details {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+aside details li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.path a {
+  margin-right: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.title {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.meta,
+.empty {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-error);
+}
+
+/* 좁은 화면: 트리를 위로 올린다 */
+@media (max-width: 768px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  aside {
+    padding: 0 0 var(--space-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+}

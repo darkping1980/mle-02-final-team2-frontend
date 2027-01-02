@@ -128,6 +128,7 @@ docs/            주석 가이드
 | `main/MainView.vue` | 첫 화면. 서버 상태를 보이고 승인 회원에게 질문 창을 엽니다 |
 | `admin/AdminMembersView.vue` | 회원 목록과 승인·거절 화면입니다 |
 | `admin/AdminOtpView.vue` | OTP 등록·확인 화면입니다 |
+| `board/BoardView.vue` | 게시판. 페이지 트리와 읽기·편집 화면입니다 |
 
 **다른 폴더와의 연결:** `router` 가 어느 화면을 보일지 정합니다. 화면은 `components` 를 배치하고 `composables` 에서 상태를 받습니다.
 
@@ -150,6 +151,8 @@ docs/            주석 가이드
 | `trade/SelectedCard.vue` | 고른 번호의 검토 카드입니다 |
 | `trade/FollowUpQuestions.vue` | 되묻는 질문과 답 버튼입니다 |
 | `trade/EvidenceList.vue` | 근거 목록입니다 |
+| `board/PageTree.vue`, `board/PageEditor.vue` | 게시판의 페이지 트리와 편집기(Tiptap)입니다 |
+| `board/PageHistory.vue`, `board/PageComments.vue` | 페이지의 버전 이력과 댓글입니다 |
 
 **다른 폴더와의 연결:** 부모가 props(자식에게 넘기는 값)를 주고, 자식은 emit(부모에게 보내는 신호)으로 알립니다. 서버 요청은 직접 하지 않고 `composables` 에 맡깁니다.
 
@@ -166,6 +169,8 @@ docs/            주석 가이드
 | `usePhotos.js` | 사진 목록과 읽기입니다 |
 | `useAdminMembers.js` | 회원 목록과 승인·거절입니다 |
 | `useAdminOtp.js` | OTP 등록·확인 단계입니다 |
+| `useBoard.js`, `useBoardPage.js` | 게시판 트리와 페이지의 저장·삭제·복구입니다 |
+| `usePageHistory.js`, `usePageComments.js` | 버전 이력과 댓글입니다 |
 
 **다른 폴더와의 연결:** `components`·`views` 가 가져다 쓰고, 서버 요청은 `api`, 계산은 `utils`, 토큰은 `auth` 에 맡깁니다.
 
@@ -184,6 +189,7 @@ docs/            주석 가이드
 | `tradeJob.js` | 접수한 작업을 끝날 때까지 확인합니다 |
 | `admin.js` | 회원 관리와 OTP 입니다 |
 | `menu.js` | 내 권한으로 볼 수 있는 메뉴입니다 |
+| `board.js` | 게시판의 페이지, 이력, 댓글입니다 |
 | `health.js` | 서버 상태 확인입니다 |
 
 **다른 폴더와의 연결:** `composables`, `stores`, `router` 가 부릅니다. 토큰은 `auth/tokenStore.js` 에서 읽습니다.
@@ -205,6 +211,8 @@ docs/            주석 가이드
 | `evidenceText.js` | 근거 원문의 줄바꿈을 문단으로 정리합니다 |
 | `menu.js` | 머리글 메뉴를 고르고 불러옵니다 |
 | `markdown.js` | 답의 Markdown(간단한 글 꾸밈 문법)을 HTML 로 바꿉니다 |
+| `pageContent.js` | 게시판 본문 크기 제한과 파일 붙여넣기 판정입니다 |
+| `pageTree.js` | 게시판 트리, 상위 경로, 댓글 순서를 만듭니다 |
 | `photo.js` | 줄일 크기, 읽은 결과 합치기, 질문 글을 만듭니다 |
 | `shrinkPhoto.js` | 브라우저에서 사진을 돌리고 줄입니다 |
 
@@ -275,6 +283,8 @@ docs/            주석 가이드
 | `evidence-text.test.js` | 근거 원문 정리를 확인합니다 |
 | `markdown.test.js` | 답의 Markdown 변환을 확인합니다 |
 | `member.test.js`, `member-list.test.js` | 권한 판정과 회원 목록 표시 규칙을 확인합니다 |
+| `page-content.test.js` | 본문 크기와 파일 판정을 확인합니다 |
+| `page-tree.test.js` | 게시판 트리와 댓글 순서를 확인합니다 |
 | `photo.test.js` | 사진 계산을 확인합니다 |
 | `token-store.test.js` | 토큰 보관을 확인합니다 |
 | `trade-job.test.js` | 질문 접수와 상태 확인 흐름을 확인합니다 |
