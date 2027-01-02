@@ -4,6 +4,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import PageTree from '@/components/board/PageTree.vue'
+import PageTrash from '@/components/board/PageTrash.vue'
 import PageEditor from '@/components/board/PageEditor.vue'
 import PageHistory from '@/components/board/PageHistory.vue'
 import PageComments from '@/components/board/PageComments.vue'
@@ -11,7 +12,8 @@ import { useBoard } from '@/composables/useBoard'
 import { useBoardPage } from '@/composables/useBoardPage'
 import { ancestorsOf } from '@/utils/pageTree'
 
-const { boards, boardId, pages, tree, deletedPages, treeError, loadPages, restore } = useBoard()
+const { boards, boardId, pages, tree, deletedPages, treeError, loadPages, restore, trashError } =
+  useBoard()
 const { page, draft, revision, dirty, busy, conflict, errorMessage, pageId, ...actions } =
   useBoardPage(loadPages)
 const { load, startEdit, change, save, add, remove, cancel } = actions
@@ -23,6 +25,12 @@ watch(pageId, () => (showHistory.value = false))
 const board = computed(() => boards.value.find((item) => item.boardId === boardId.value))
 const ancestors = computed(() => ancestorsOf(pages.value, pageId.value))
 const formatDate = (value) => new Date(value).toLocaleString('ko-KR')
+
+// 휴지통을 열 때 다른 사람이 지운 것까지 다시 받는다.
+function openTrash() {
+  trashError.value = ''
+  loadPages()
+}
 
 function useVersion(version) {
   showHistory.value = false
@@ -61,15 +69,13 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
       </button>
       <p v-if="treeError" role="alert" class="error">{{ treeError }}</p>
       <PageTree :nodes="tree" :board-id="boardId" />
-      <details v-if="deletedPages.length">
-        <summary>삭제한 페이지 {{ deletedPages.length }}</summary>
-        <ul>
-          <li v-for="item in deletedPages" :key="item.boardPageId">
-            <span>{{ item.title }}</span>
-            <button type="button" class="btn" @click="restore(item.boardPageId)">복구</button>
-          </li>
-        </ul>
-      </details>
+      <PageTrash
+        v-if="boardId"
+        :pages="deletedPages"
+        :error="trashError"
+        :restore="restore"
+        @open="openTrash"
+      />
     </aside>
 
     <article>

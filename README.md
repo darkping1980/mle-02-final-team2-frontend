@@ -152,6 +152,7 @@ docs/            주석 가이드
 | `trade/FollowUpQuestions.vue` | 되묻는 질문과 답 버튼입니다 |
 | `trade/EvidenceList.vue` | 근거 목록입니다 |
 | `board/PageTree.vue`, `board/PageEditor.vue` | 게시판의 페이지 트리와 편집기(Tiptap)입니다 |
+| `board/PageTrash.vue` | 삭제한 페이지를 보고 복구하는 휴지통입니다 |
 | `board/PageHistory.vue`, `board/PageComments.vue` | 페이지의 버전 이력과 댓글입니다 |
 
 **다른 폴더와의 연결:** 부모가 props(자식에게 넘기는 값)를 주고, 자식은 emit(부모에게 보내는 신호)으로 알립니다. 서버 요청은 직접 하지 않고 `composables` 에 맡깁니다.

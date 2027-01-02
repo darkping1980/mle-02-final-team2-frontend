@@ -14,6 +14,8 @@ export function useBoard() {
   const pages = ref([])
   const deletedPages = ref([])
   const treeError = ref('')
+  // 휴지통 안에 보여 줄 복구 실패 안내
+  const trashError = ref('')
   const boardId = computed(() => route.params.boardId || '')
   const tree = computed(() => buildTree(pages.value))
 
@@ -49,14 +51,17 @@ export function useBoard() {
     }
   }
 
+  // 복구하면 그 페이지로 옮겨 가고 true. 실패하면 안내를 남기고 false
   async function restore(pageId) {
-    treeError.value = ''
+    trashError.value = ''
     try {
       await restorePage(boardId.value, pageId)
       await loadPages()
       router.push({ name: 'Board', params: { boardId: boardId.value, boardPageId: pageId } })
+      return true
     } catch (error) {
-      treeError.value = error.message
+      trashError.value = error.message
+      return false
     }
   }
 
@@ -71,5 +76,5 @@ export function useBoard() {
   )
   loadBoards()
 
-  return { boards, boardId, pages, tree, deletedPages, treeError, loadPages, restore }
+  return { boards, boardId, pages, tree, deletedPages, treeError, trashError, loadPages, restore }
 }
