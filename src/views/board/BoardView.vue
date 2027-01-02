@@ -1,0 +1,208 @@
+<script setup>
+// 위키형 게시판. 왼쪽 페이지 트리, 오른쪽 페이지 읽기·편집.
+// 주소: /board/:boardId/:boardPageId. 상태와 서버 요청은 useBoard, useBoardPage 가 맡는다.
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+import PageTree from '@/components/board/PageTree.vue'
+import PageTrash from '@/components/board/PageTrash.vue'
+import PageEditor from '@/components/board/PageEditor.vue'
+import PageHistory from '@/components/board/PageHistory.vue'
+import PageComments from '@/components/board/PageComments.vue'
+import PageAttachments from '@/components/board/PageAttachments.vue'
+import { usePageAttachments } from '@/composables/usePageAttachments'
+import { useBoard } from '@/composables/useBoard'
+import { useBoardPage } from '@/composables/useBoardPage'
+import { ancestorsOf } from '@/utils/pageTree'
+
+const { boards, boardId, pages, tree, deletedPages, treeError, loadPages, restore, trashError } =
+  useBoard()
+const { page, draft, revision, dirty, busy, conflict, errorMessage, pageId, ...actions } =
+  useBoardPage(loadPages)
+const { load, startEdit, change, save, add, remove, cancel } = actions
+
+const { attachments, uploading, attachError, ...attach } = usePageAttachments(boardId, pageId)
+const { upload, remove: removeAttach, download } = attach
+
+// 이력을 펼쳤는지. 다른 페이지로 가면 닫는다.
+const showHistory = ref(false)
+watch(pageId, () => (showHistory.value = false))
+
+// 좁은 화면에서 페이지 목록을 펼쳤는지. 넓은 화면에서는 항상 보인다. 페이지를 고르면 접는다.
+const showList = ref(false)
+watch(pageId, () => (showList.value = false))
+
+const board = computed(() => boards.value.find((item) => item.boardId === boardId.value))
+const ancestors = computed(() => ancestorsOf(pages.value, pageId.value))
+const formatDate = (value) => new Date(value).toLocaleString('ko-KR')
+
+// 휴지통을 열 때 다른 사람이 지운 것까지 다시 받는다.
+function openTrash() {
+  trashError.value = ''
+  loadPages()
+}
+
+function useVersion(version) {
+  showHistory.value = false
+  startEdit(version)
+}
+
+function confirmRemove() {
+  if (window.confirm(`'${page.value.title}' 페이지를 삭제할까요?`)) remove()
+}
+
+// 저장하지 않은 내용이 있으면 이동하거나 창을 닫기 전에 묻는다.
+const canLeave = () => !dirty.value || window.confirm('저장하지 않은 내용이 있습니다. 나갈까요?')
+// 새 페이지는 만든 뒤 옮겨 가므로, 나갈지 먼저 묻고 만든다.
+function addPage(parentId) {
+  if (!canLeave()) return
+  if (draft.value) cancel()
+  add(parentId)
+}
+
+onBeforeRouteUpdate(canLeave)
+onBeforeRouteLeave(canLeave)
+const warnUnload = (event) => {
+  if (dirty.value) event.preventDefault()
+}
+onMounted(() => window.addEventListener('beforeunload', warnUnload))
+onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
+</script>
+
+<template>
+  <div class="board">
+    <!-- 게시판 이름, 페이지 트리, 삭제한 페이지 -->
+    <aside>
+      <div class="side-head">
+        <h2>{{ board?.boardNm || '게시판' }}</h2>
+        <button
+          type="button"
+          class="btn list-toggle"
+          aria-controls="page-list"
+          :aria-expanded="showList"
+          @click="showList = !showList"
+        >
+          페이지 목록 {{ showList ? '▴' : '▾' }}
+        </button>
+      </div>
+      <div id="page-list" class="side-body" :class="{ open: showList }">
+        <button type="button" class="btn new-page" :disabled="busy || !boardId" @click="addPage()">
+          + 새 페이지
+        </button>
+        <p v-if="treeError" role="alert" class="error">{{ treeError }}</p>
+        <PageTree :nodes="tree" :board-id="boardId" />
+        <PageTrash
+          v-if="boardId"
+          :pages="deletedPages"
+          :error="trashError"
+          :restore="restore"
+          @open="openTrash"
+        />
+      </div>
+    </aside>
+
+    <article>
+      <div v-if="errorMessage" role="alert" class="error">
+        <span>{{ errorMessage }}</span>
+        <!-- 충돌이면 편집 내용을 버리고 최신 내용을 받는다. -->
+        <button v-if="conflict" type="button" class="btn" @click="load">
+          내 편집을 버리고 최신 내용 불러오기
+        </button>
+      </div>
+
+      <p v-if="!page && !errorMessage" class="empty">
+        {{ pageId ? '불러오는 중…' : '왼쪽에서 페이지를 고르거나 새 페이지를 만드세요.' }}
+      </p>
+
+      <template v-if="page">
+        <nav v-if="ancestors.length" class="path" aria-label="상위 페이지">
+          <router-link
+            v-for="item in ancestors"
+            :key="item.boardPageId"
+            :to="{ name: 'Board', params: { boardId, boardPageId: item.boardPageId } }"
+          >
+            {{ item.title }} /
+          </router-link>
+        </nav>
+
+        <!-- 편집 중이면 제목 입력과 저장, 아니면 제목과 작업 버튼 -->
+        <template v-if="draft">
+          <label class="sr-only" for="page-title">제목</label>
+          <input
+            id="page-title"
+            class="title"
+            maxlength="255"
+            :value="draft.title"
+            @input="change({ title: $event.target.value })"
+          />
+          <div class="actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              :disabled="busy || uploading > 0 || !draft.title.trim()"
+              @click="save"
+            >
+              저장
+            </button>
+            <button type="button" class="btn" :disabled="busy" @click="cancel">취소</button>
+          </div>
+          <PageEditor
+            :key="revision"
+            editable
+            :content="draft.contentTxt"
+            :upload="upload"
+            @change="change({ contentTxt: $event })"
+          />
+        </template>
+        <template v-else>
+          <h1>{{ page.title }}</h1>
+          <p class="meta">
+            {{ page.updateUserNm || '회원' }} · {{ formatDate(page.updateDate) }} · 조회
+            {{ page.viewCnt }}
+          </p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" @click="startEdit()">편집</button>
+            <button type="button" class="btn" :disabled="busy" @click="addPage(page.boardPageId)">
+              하위 페이지
+            </button>
+            <button type="button" class="btn" @click="showHistory = !showHistory">이력</button>
+            <button
+              v-if="page.canDelete"
+              type="button"
+              class="btn btn-danger"
+              :disabled="busy"
+              @click="confirmRemove"
+            >
+              삭제
+            </button>
+          </div>
+          <PageEditor :key="revision" :content="page.contentTxt" />
+          <PageHistory
+            v-if="showHistory"
+            :key="`h${revision}`"
+            :board-id="boardId"
+            :page-id="page.boardPageId"
+            can-edit
+            @use="useVersion"
+          />
+        </template>
+
+        <PageAttachments
+          :attachments="attachments"
+          :uploading="uploading"
+          :error="attachError"
+          @upload="upload"
+          @remove="removeAttach"
+          @download="download"
+        />
+        <PageComments
+          v-if="!draft"
+          :key="page.boardPageId"
+          :board-id="boardId"
+          :page-id="page.boardPageId"
+        />
+      </template>
+    </article>
+  </div>
+</template>
+
+<style scoped lang="scss" src="./BoardView.scss"></style>

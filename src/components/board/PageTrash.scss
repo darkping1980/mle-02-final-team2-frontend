@@ -1,0 +1,63 @@
+// PageTrash.vue 전용
+.trash-button {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-3) 8px 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  text-align: left;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.trash-button:hover {
+  color: var(--color-primary-dark);
+}
+
+dialog {
+  width: min(420px, 90vw);
+  max-height: 70vh;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 40%);
+}
+
+h3 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+
+li .btn {
+  flex-shrink: 0;
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-error);
+}

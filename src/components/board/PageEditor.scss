@@ -1,0 +1,138 @@
+// PageEditor.vue 전용
+.editor.editable {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: #fff;
+}
+
+/* 긴 글을 쓸 때도 도구가 보이게 위에 붙인다 */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+  border-radius: var(--radius-2) var(--radius-2) 0 0;
+  background: #f8fafc;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.group + .group {
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-border);
+}
+
+.toolbar button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.toolbar button:hover {
+  background: var(--color-line);
+}
+
+.toolbar button[aria-pressed='true'] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+/* 편집기가 만드는 요소라 :deep() 으로 꾸민다. */
+.editor :deep(.tiptap) {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.editable :deep(.tiptap) {
+  min-height: 240px;
+  padding: var(--space-3);
+}
+
+.editor :deep(pre) {
+  padding: var(--space-3);
+  border-radius: var(--radius-2);
+  background: var(--color-line);
+  white-space: pre-wrap;
+}
+
+.editor :deep(blockquote) {
+  margin-left: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-border);
+}
+
+.editor :deep(figure) {
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+}
+
+.editor :deep(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+.editor :deep(.ProseMirror-selectednode) {
+  outline: 2px solid var(--color-primary);
+}
+
+/* 표: 화면보다 넓으면 표만 가로로 스크롤한다. */
+.editor :deep(.tableWrapper) {
+  overflow-x: auto;
+}
+
+.editor :deep(table) {
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.editor :deep(th),
+.editor :deep(td) {
+  min-width: 96px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.editor :deep(th) {
+  background: var(--color-line);
+}
+
+.editor :deep(th p),
+.editor :deep(td p) {
+  margin: 0;
+}
+
+/* 여러 칸을 골랐을 때 */
+.editor :deep(.selectedCell) {
+  background: var(--color-primary-soft);
+}
+
+/* 좁은 화면: 묶음이 줄 앞에 오면 구분선이 어색해 간격만 둔다 */
+@media (max-width: 768px) {
+  .group + .group {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  /* 도구 모음이 여러 줄이라 화면을 가리지 않게 따라오지 않는다 */
+  .toolbar {
+    position: static;
+  }
+}
