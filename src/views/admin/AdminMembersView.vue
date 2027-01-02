@@ -44,7 +44,7 @@ onMounted(load)
   <section class="members">
     <div class="head">
       <h1>회원 관리</h1>
-      <button type="button" :disabled="loading || busy" @click="load">새로 고침</button>
+      <button type="button" class="btn" :disabled="loading || busy" @click="load">새로 고침</button>
     </div>
 
     <!-- 상태 필터 버튼. 누르면 아래 표가 바뀐다. -->
@@ -53,6 +53,7 @@ onMounted(load)
         v-for="item in FILTERS"
         :key="item.value"
         type="button"
+        class="btn"
         :class="{ active: filter === item.value }"
         :aria-pressed="filter === item.value"
         @click="filter = item.value"
@@ -65,7 +66,7 @@ onMounted(load)
     <p v-if="doneMessage" role="status" class="done">{{ doneMessage }}</p>
     <div v-if="errorMessage" role="alert" class="error">
       <span>{{ errorMessage }}</span>
-      <button type="button" @click="load">다시 시도</button>
+      <button type="button" class="btn" @click="load">다시 시도</button>
     </div>
 
     <!-- 처음 불러오는 중이면 자리 표시, 해당 회원이 없으면 안내, 있으면 표 -->
@@ -102,7 +103,7 @@ onMounted(load)
               v-for="item in actionsFor(member)"
               :key="item.action"
               type="button"
-              class="act"
+              class="btn act"
               :class="item.action"
               :disabled="busy || loading"
               @click="ask(member, item)"
@@ -124,8 +125,8 @@ onMounted(load)
           거절하면 바로 서비스를 이용할 수 없게 됩니다.
         </p>
         <div class="dialog-actions">
-          <button type="button" @click="dialog.close()">취소</button>
-          <button type="button" class="act" :class="pending.action" @click="confirm">
+          <button type="button" class="btn" @click="dialog.close()">취소</button>
+          <button type="button" class="btn act" :class="pending.action" @click="confirm">
             {{ pending.label }}
           </button>
         </div>

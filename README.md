@@ -105,7 +105,7 @@ sequenceDiagram
 ```
 src/
   views/         주소마다의 화면 (첫 화면, 관리자)
-  components/    화면 조각 (photo/, trade/)
+  components/    화면 조각 (header/, board/, photo/, trade/)
   composables/   상태를 가진 흐름 (로그인, 메뉴, 대화, 사진, 관리자)
   api/           서버 주소와 호출
   utils/         화면과 떼어 둔 계산 (트리, 근거 글, 사진, 메뉴)
@@ -141,6 +141,7 @@ docs/            주석 가이드
 | 파일 | 역할 |
 |---|---|
 | `AppHeader.vue`, `AppFooter.vue` | 머리글과 바닥글입니다 |
+| `header/HeaderNav.vue`, `header/HeaderDrawer.vue` | 넓은 화면의 가로 메뉴와 좁은 화면의 옆 메뉴입니다 |
 | `GoogleLoginButton.vue` | 구글 로그인 버튼입니다 |
 | `ApprovalNotice.vue` | 승인 대기·거절 안내입니다 |
 | `AskPanel.vue` | 질문 화면의 틀입니다 |
@@ -212,7 +213,7 @@ docs/            주석 가이드
 |---|---|
 | `codeTree.js` | 트리의 경로, 검색, 선택 완료를 판단합니다 |
 | `evidenceText.js` | 근거 원문의 줄바꿈을 문단으로 정리합니다 |
-| `menu.js` | 머리글 메뉴를 고르고 불러옵니다 |
+| `menu.js` | 머리글 메뉴를 묶음 모양으로 만들고 불러옵니다 |
 | `markdown.js` | 답의 Markdown(간단한 글 꾸밈 문법)을 HTML 로 바꿉니다 |
 | `attach.js` | 첨부 형식·크기 제한과 본문 그림 주소 판정입니다 |
 | `pageContent.js` | 게시판 본문 크기 제한과 파일 붙여넣기 판정입니다 |
@@ -270,7 +271,7 @@ docs/            주석 가이드
 |---|---|
 | `tokens.css` | 색·간격·모서리 값을 이름으로 정합니다 |
 | `base.css` | 전체 기본 모양입니다 |
-| `button.css`, `choice.css` | 공통 버튼과 선택 버튼입니다 |
+| `button.css`, `choice.css` | 공통 버튼(기본·주·삭제)과 선택 버튼입니다 |
 | `utility.css` | 작은 도우미 모양입니다 |
 
 **다른 폴더와의 연결:** `main.js` 와 컴포넌트의 style 줄에서 가져옵니다. 서버 요청과는 관계가 없습니다.

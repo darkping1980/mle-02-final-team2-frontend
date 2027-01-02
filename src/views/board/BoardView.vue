@@ -27,6 +27,10 @@ const { upload, remove: removeAttach, download } = attach
 const showHistory = ref(false)
 watch(pageId, () => (showHistory.value = false))
 
+// 좁은 화면에서 페이지 목록을 펼쳤는지. 넓은 화면에서는 항상 보인다. 페이지를 고르면 접는다.
+const showList = ref(false)
+watch(pageId, () => (showList.value = false))
+
 const board = computed(() => boards.value.find((item) => item.boardId === boardId.value))
 const ancestors = computed(() => ancestorsOf(pages.value, pageId.value))
 const formatDate = (value) => new Date(value).toLocaleString('ko-KR')
@@ -68,19 +72,32 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
   <div class="board">
     <!-- 게시판 이름, 페이지 트리, 삭제한 페이지 -->
     <aside>
-      <h2>{{ board?.boardNm || '게시판' }}</h2>
-      <button type="button" class="btn" :disabled="busy || !boardId" @click="addPage()">
-        새 페이지
-      </button>
-      <p v-if="treeError" role="alert" class="error">{{ treeError }}</p>
-      <PageTree :nodes="tree" :board-id="boardId" />
-      <PageTrash
-        v-if="boardId"
-        :pages="deletedPages"
-        :error="trashError"
-        :restore="restore"
-        @open="openTrash"
-      />
+      <div class="side-head">
+        <h2>{{ board?.boardNm || '게시판' }}</h2>
+        <button
+          type="button"
+          class="btn list-toggle"
+          aria-controls="page-list"
+          :aria-expanded="showList"
+          @click="showList = !showList"
+        >
+          페이지 목록 {{ showList ? '▴' : '▾' }}
+        </button>
+      </div>
+      <div id="page-list" class="side-body" :class="{ open: showList }">
+        <button type="button" class="btn new-page" :disabled="busy || !boardId" @click="addPage()">
+          + 새 페이지
+        </button>
+        <p v-if="treeError" role="alert" class="error">{{ treeError }}</p>
+        <PageTree :nodes="tree" :board-id="boardId" />
+        <PageTrash
+          v-if="boardId"
+          :pages="deletedPages"
+          :error="trashError"
+          :restore="restore"
+          @open="openTrash"
+        />
+      </div>
     </aside>
 
     <article>
@@ -120,7 +137,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
           <div class="actions">
             <button
               type="button"
-              class="btn"
+              class="btn btn-primary"
               :disabled="busy || uploading > 0 || !draft.title.trim()"
               @click="save"
             >
@@ -143,7 +160,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             {{ page.viewCnt }}
           </p>
           <div class="actions">
-            <button type="button" class="btn" @click="startEdit()">편집</button>
+            <button type="button" class="btn btn-primary" @click="startEdit()">편집</button>
             <button type="button" class="btn" :disabled="busy" @click="addPage(page.boardPageId)">
               하위 페이지
             </button>
@@ -151,7 +168,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             <button
               v-if="page.canDelete"
               type="button"
-              class="btn"
+              class="btn btn-danger"
               :disabled="busy"
               @click="confirmRemove"
             >

@@ -1,8 +1,46 @@
-/* 테두리만 있는 기본 버튼. 머리글, 승인 안내, 로그인 자리에서 같이 쓴다. */
+/* 앱 전체가 같이 쓰는 버튼. 기본(.btn), 주 버튼(.btn-primary), 지우는 버튼(.btn-danger) */
 .btn {
-  padding: 8px 16px;
-  border: 1px solid #dadce0;
-  border-radius: 4px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
   background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--color-line);
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.btn-danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #fef2f2;
 }

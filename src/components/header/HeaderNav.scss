@@ -1,0 +1,50 @@
+// HeaderNav.vue 전용
+.nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.item {
+  position: relative;
+}
+
+a,
+button {
+  display: block;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: var(--color-text-sub);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+a:hover,
+button:hover {
+  background: var(--color-line);
+}
+
+a.current,
+button.current {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+ul {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+  list-style: none;
+}
