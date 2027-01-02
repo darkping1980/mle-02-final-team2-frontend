@@ -15,7 +15,7 @@ export function isApproved(member) {
 }
 
 /** 승인된 관리자인지 */
-// 머리글의 '회원 관리' 링크와 관리자 화면 보호에 쓴다.
+// 관리자 화면 보호에 쓴다.
 export function isAdmin(member) {
   return member?.roleCd === 'ADMIN' && member.aprvStatusCd === 'APPROVED'
 }

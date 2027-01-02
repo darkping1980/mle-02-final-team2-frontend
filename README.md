@@ -106,9 +106,9 @@ sequenceDiagram
 src/
   views/         주소마다의 화면 (첫 화면, 관리자)
   components/    화면 조각 (photo/, trade/)
-  composables/   상태를 가진 흐름 (로그인, 대화, 사진, 관리자)
+  composables/   상태를 가진 흐름 (로그인, 메뉴, 대화, 사진, 관리자)
   api/           서버 주소와 호출
-  utils/         화면과 떼어 둔 계산 (트리, 근거 글, 사진)
+  utils/         화면과 떼어 둔 계산 (트리, 근거 글, 사진, 메뉴)
   auth/          토큰 보관, 권한 판정
   router/        주소와 화면 연결, 화면 보호
   stores/        Pinia 전역 상태
@@ -183,6 +183,7 @@ docs/            주석 가이드
 | `trade.js` | 질문, 출처, 사진입니다 |
 | `tradeJob.js` | 접수한 작업을 끝날 때까지 확인합니다 |
 | `admin.js` | 회원 관리와 OTP 입니다 |
+| `menu.js` | 내 권한으로 볼 수 있는 메뉴입니다 |
 | `health.js` | 서버 상태 확인입니다 |
 
 **다른 폴더와의 연결:** `composables`, `stores`, `router` 가 부릅니다. 토큰은 `auth/tokenStore.js` 에서 읽습니다.
@@ -202,6 +203,7 @@ docs/            주석 가이드
 |---|---|
 | `codeTree.js` | 트리의 경로, 검색, 선택 완료를 판단합니다 |
 | `evidenceText.js` | 근거 원문의 줄바꿈을 문단으로 정리합니다 |
+| `menu.js` | 머리글 메뉴를 고르고 불러옵니다 |
 | `markdown.js` | 답의 Markdown(간단한 글 꾸밈 문법)을 HTML 로 바꿉니다 |
 | `photo.js` | 줄일 크기, 읽은 결과 합치기, 질문 글을 만듭니다 |
 | `shrinkPhoto.js` | 브라우저에서 사진을 돌리고 줄입니다 |
