@@ -16,7 +16,11 @@ export function useBoardPage(reloadTree) {
   // 편집기를 새 내용으로 다시 만들 때마다 올린다.
   const revision = ref(0)
   const dirty = ref(false)
-  const busy = ref(false)
+  // 진행 중인 작업 이름('save', 'add:상위ID', 'remove'). 없으면 빈 글자
+  const action = ref('')
+  const busy = computed(() => Boolean(action.value))
+  // 본문을 불러오는 중
+  const loading = ref(false)
   const conflict = ref(false)
   const errorMessage = ref('')
   const boardId = computed(() => route.params.boardId || '')
@@ -36,6 +40,7 @@ export function useBoardPage(reloadTree) {
     const [board, id] = [boardId.value, pageId.value]
     show(null)
     errorMessage.value = ''
+    loading.value = Boolean(board && id)
     if (!board || !id) return
     try {
       const next = await getPage(board, id)
@@ -47,6 +52,8 @@ export function useBoardPage(reloadTree) {
       countView(board, id).catch(() => {})
     } catch (error) {
       errorMessage.value = error.message
+    } finally {
+      if (id === pageId.value) loading.value = false
     }
   }
 
@@ -63,9 +70,10 @@ export function useBoardPage(reloadTree) {
     dirty.value = true
   }
 
-  // 서버 요청 하나를 실행한다. 진행 중에는 버튼을 막는다.
-  async function run(task) {
-    busy.value = true
+  // 서버 요청 하나를 실행한다. 진행 중에는 버튼을 막고, 다시 눌러도 보내지 않는다.
+  async function run(name, task) {
+    if (action.value) return
+    action.value = name
     errorMessage.value = ''
     try {
       await task()
@@ -73,12 +81,12 @@ export function useBoardPage(reloadTree) {
       conflict.value = error.code === 'VERSION_CONFLICT'
       errorMessage.value = error.message
     } finally {
-      busy.value = false
+      action.value = ''
     }
   }
 
   const save = () =>
-    run(async () => {
+    run('save', async () => {
       const body = { ...draft.value, versionNo: page.value.versionNo }
       // 크기가 넘으면 보내지 않고 편집 내용을 둔 채 알린다.
       const tooLarge = sizeError(body)
@@ -92,7 +100,7 @@ export function useBoardPage(reloadTree) {
 
   // parentId 가 없으면 최상위 페이지를 만든다.
   const add = (parentId = null) =>
-    run(async () => {
+    run(`add:${parentId ?? ''}`, async () => {
       const body = { parentBoardPageId: parentId, title: '제목 없음', contentTxt: EMPTY_DOC }
       const created = await createPage(boardId.value, body)
       editAfterLoad = created.boardPageId
@@ -104,7 +112,7 @@ export function useBoardPage(reloadTree) {
     })
 
   const remove = () =>
-    run(async () => {
+    run('remove', async () => {
       await deletePage(boardId.value, pageId.value, page.value.versionNo)
       dirty.value = false
       await reloadTree()
@@ -119,6 +127,8 @@ export function useBoardPage(reloadTree) {
     revision,
     dirty,
     busy,
+    action,
+    loading,
     conflict,
     errorMessage,
     boardId,

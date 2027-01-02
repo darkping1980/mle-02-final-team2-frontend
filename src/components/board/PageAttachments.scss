@@ -64,3 +64,9 @@ label.btn:focus-within {
 .error {
   color: var(--color-error);
 }
+
+progress {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--color-primary);
+}

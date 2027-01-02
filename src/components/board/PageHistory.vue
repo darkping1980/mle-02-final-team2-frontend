@@ -3,6 +3,7 @@
 // props: boardId, pageId, canEdit. emit: use(고른 버전). API: GET .../versions
 import { onMounted } from 'vue'
 import PageEditor from './PageEditor.vue'
+import SkeletonLines from './SkeletonLines.vue'
 import { usePageHistory } from '@/composables/usePageHistory'
 
 const props = defineProps({
@@ -12,7 +13,7 @@ const props = defineProps({
 })
 defineEmits(['use'])
 
-const { versions, selected, errorMessage, load, select } = usePageHistory(
+const { versions, selected, loading, opening, errorMessage, load, select } = usePageHistory(
   props.boardId,
   props.pageId,
 )
@@ -25,9 +26,16 @@ onMounted(load)
   <section class="history">
     <h2>버전 이력</h2>
     <p v-if="errorMessage" role="alert" class="error">{{ errorMessage }}</p>
-    <ol>
+    <SkeletonLines v-if="loading" />
+    <ol v-else>
       <li v-for="version in versions" :key="version.versionNo">
-        <button type="button" class="btn" @click="select(version.versionNo)">
+        <button
+          type="button"
+          class="btn"
+          :class="{ 'is-busy': opening === version.versionNo }"
+          :disabled="Boolean(opening)"
+          @click="select(version.versionNo)"
+        >
           {{ version.versionNo }}. {{ version.title }}
         </button>
         <span>{{ version.createUserNm || '회원' }} · {{ formatDate(version.createDate) }}</span>

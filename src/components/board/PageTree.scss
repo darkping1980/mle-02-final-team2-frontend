@@ -5,12 +5,34 @@
   list-style: none;
 }
 
+/* 단계마다 들여쓰고 안내선을 긋는다 */
 .tree .tree {
-  padding-left: var(--space-3);
+  margin-left: 10px;
+  padding-left: 6px;
+  border-left: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.toggle {
+  flex-shrink: 0;
+  width: 20px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
 }
 
 a {
+  position: relative;
   display: block;
+  flex: 1;
+  min-width: 0;
   padding: 6px 8px;
   border-radius: 6px;
   color: inherit;
@@ -29,19 +51,57 @@ a.router-link-exact-active {
   font-weight: 700;
 }
 
-/* 끌어서 놓기: 앞뒤는 선, 안쪽은 테두리로 자리를 보여 준다 */
+/* 끌어서 놓기: 사이는 가로줄, 안에 넣기는 강조와 안내 글 */
 a.dragging {
   opacity: 0.5;
 }
 
-a.drop-before {
-  box-shadow: inset 0 2px 0 var(--color-primary);
+a.drop-before::before,
+a.drop-after::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-primary);
 }
 
-a.drop-after {
-  box-shadow: inset 0 -2px 0 var(--color-primary);
+a.drop-before::before {
+  top: -2px;
+}
+
+a.drop-after::before {
+  bottom: -2px;
 }
 
 a.drop-inside {
+  background: var(--color-primary-soft);
   box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.hint {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 768px) {
+  .toggle {
+    width: 32px;
+    height: 44px;
+  }
+
+  a {
+    padding: 11px 8px;
+  }
 }
