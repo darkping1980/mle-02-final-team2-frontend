@@ -4,7 +4,7 @@ import requestClient from '@/api/requestClient'
 const pages = (boardId) => `/api/boards/${encodeURIComponent(boardId)}/pages`
 const page = (boardId, pageId) => `${pages(boardId)}/${encodeURIComponent(pageId)}`
 
-/** 게시판 목록 [{boardId, boardNm, boardDesc}] */
+/** 내가 읽을 수 있는 게시판 [{boardId, boardNm, boardDesc, canCreate, canUpdate, canDelete}] */
 export const getBoards = () => requestClient.get('/api/boards')
 
 /** 페이지 트리의 평평한 목록 [{boardPageId, parentBoardPageId, title, sortNo}] */

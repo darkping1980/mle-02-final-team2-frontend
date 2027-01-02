@@ -32,6 +32,10 @@ const showList = ref(false)
 watch(pageId, () => (showList.value = false))
 
 const board = computed(() => boards.value.find((item) => item.boardId === boardId.value))
+// 이 게시판에서 할 수 있는 일. 서버가 권한으로 알려 주며, 버튼을 숨기는 데만 쓴다(차단은 서버).
+const canCreate = computed(() => Boolean(board.value?.canCreate))
+const canUpdate = computed(() => Boolean(board.value?.canUpdate))
+const canDelete = computed(() => Boolean(board.value?.canDelete))
 const ancestors = computed(() => ancestorsOf(pages.value, pageId.value))
 const formatDate = (value) => new Date(value).toLocaleString('ko-KR')
 
@@ -85,13 +89,19 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
         </button>
       </div>
       <div id="page-list" class="side-body" :class="{ open: showList }">
-        <button type="button" class="btn new-page" :disabled="busy || !boardId" @click="addPage()">
+        <button
+          v-if="canCreate"
+          type="button"
+          class="btn new-page"
+          :disabled="busy"
+          @click="addPage()"
+        >
           + 새 페이지
         </button>
         <p v-if="treeError" role="alert" class="error">{{ treeError }}</p>
         <PageTree :nodes="tree" :board-id="boardId" />
         <PageTrash
-          v-if="boardId"
+          v-if="canDelete"
           :pages="deletedPages"
           :error="trashError"
           :restore="restore"
@@ -110,7 +120,9 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
       </div>
 
       <p v-if="!page && !errorMessage" class="empty">
-        {{ pageId ? '불러오는 중…' : '왼쪽에서 페이지를 고르거나 새 페이지를 만드세요.' }}
+        <template v-if="pageId">불러오는 중…</template>
+        <template v-else-if="canCreate">왼쪽에서 페이지를 고르거나 새 페이지를 만드세요.</template>
+        <template v-else>왼쪽에서 페이지를 고르세요.</template>
       </p>
 
       <template v-if="page">
@@ -149,7 +161,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             :key="revision"
             editable
             :content="draft.contentTxt"
-            :upload="upload"
+            :upload="canCreate ? upload : null"
             @change="change({ contentTxt: $event })"
           />
         </template>
@@ -160,8 +172,16 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             {{ page.viewCnt }}
           </p>
           <div class="actions">
-            <button type="button" class="btn btn-primary" @click="startEdit()">편집</button>
-            <button type="button" class="btn" :disabled="busy" @click="addPage(page.boardPageId)">
+            <button v-if="canUpdate" type="button" class="btn btn-primary" @click="startEdit()">
+              편집
+            </button>
+            <button
+              v-if="canCreate"
+              type="button"
+              class="btn"
+              :disabled="busy"
+              @click="addPage(page.boardPageId)"
+            >
               하위 페이지
             </button>
             <button type="button" class="btn" @click="showHistory = !showHistory">이력</button>
@@ -181,12 +201,14 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             :key="`h${revision}`"
             :board-id="boardId"
             :page-id="page.boardPageId"
-            can-edit
+            :can-edit="canUpdate"
             @use="useVersion"
           />
         </template>
 
         <PageAttachments
+          v-if="canCreate || attachments.length"
+          :can-upload="canCreate"
           :attachments="attachments"
           :uploading="uploading"
           :error="attachError"
