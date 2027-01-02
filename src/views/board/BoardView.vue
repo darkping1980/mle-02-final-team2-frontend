@@ -5,6 +5,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import PageTree from '@/components/board/PageTree.vue'
 import PageTrash from '@/components/board/PageTrash.vue'
+import PageMove from '@/components/board/PageMove.vue'
 import PageEditor from '@/components/board/PageEditor.vue'
 import PageHistory from '@/components/board/PageHistory.vue'
 import PageComments from '@/components/board/PageComments.vue'
@@ -12,10 +13,15 @@ import PageAttachments from '@/components/board/PageAttachments.vue'
 import { usePageAttachments } from '@/composables/usePageAttachments'
 import { useBoard } from '@/composables/useBoard'
 import { useBoardPage } from '@/composables/useBoardPage'
+import { usePageDrag } from '@/composables/usePageDrag'
+import { useAuth } from '@/composables/useAuth'
+import { isAdmin } from '@/auth/member'
 import { ancestorsOf } from '@/utils/pageTree'
 
-const { boards, boardId, pages, tree, deletedPages, treeError, loadPages, restore, trashError } =
-  useBoard()
+const { boards, boardId, pages, tree, deletedPages, treeError, ...boardActions } = useBoard()
+const { loadPages, restore, trashError, move, moving, moveError, purge } = boardActions
+const drag = usePageDrag(pages, move)
+const { currentUser } = useAuth()
 const { page, draft, revision, dirty, busy, conflict, errorMessage, pageId, ...actions } =
   useBoardPage(loadPages)
 const { load, startEdit, change, save, add, remove, cancel } = actions
@@ -26,6 +32,10 @@ const { upload, remove: removeAttach, download } = attach
 // 이력을 펼쳤는지. 다른 페이지로 가면 닫는다.
 const showHistory = ref(false)
 watch(pageId, () => (showHistory.value = false))
+
+// 이동 메뉴를 펼쳤는지. 옮긴 뒤에도 열어 두어 여러 번 누를 수 있고, 다른 페이지로 가면 닫는다.
+const showMove = ref(false)
+watch(pageId, () => (showMove.value = false))
 
 // 좁은 화면에서 페이지 목록을 펼쳤는지. 넓은 화면에서는 항상 보인다. 페이지를 고르면 접는다.
 const showList = ref(false)
@@ -99,12 +109,18 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
           + 새 페이지
         </button>
         <p v-if="treeError" role="alert" class="error">{{ treeError }}</p>
-        <PageTree :nodes="tree" :board-id="boardId" />
+        <p v-if="moveError" role="alert" class="error">{{ moveError }}</p>
+        <PageTree :nodes="tree" :board-id="boardId" :drag="canUpdate ? drag : null" />
+        <div v-if="drag.dragId" class="drop-root" @dragover.prevent @drop="drag.dropToRoot($event)">
+          여기에 놓으면 최상위 맨 뒤로
+        </div>
         <PageTrash
           v-if="canDelete"
           :pages="deletedPages"
           :error="trashError"
           :restore="restore"
+          :can-purge="isAdmin(currentUser)"
+          :purge="purge"
           @open="openTrash"
         />
       </div>
@@ -186,6 +202,15 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
             </button>
             <button type="button" class="btn" @click="showHistory = !showHistory">이력</button>
             <button
+              v-if="canUpdate"
+              type="button"
+              class="btn"
+              :aria-expanded="showMove"
+              @click="showMove = !showMove"
+            >
+              이동
+            </button>
+            <button
               v-if="page.canDelete"
               type="button"
               class="btn btn-danger"
@@ -195,6 +220,15 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnload))
               삭제
             </button>
           </div>
+          <template v-if="showMove && canUpdate">
+            <p v-if="moveError" role="alert" class="error">{{ moveError }}</p>
+            <PageMove
+              :pages="pages"
+              :page-id="page.boardPageId"
+              :busy="moving"
+              @move="move(page.boardPageId, $event)"
+            />
+          </template>
           <PageEditor :key="revision" :content="page.contentTxt" />
           <PageHistory
             v-if="showHistory"

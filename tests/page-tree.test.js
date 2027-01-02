@@ -1,7 +1,16 @@
 // 게시판 트리·경로·댓글 순서 테스트
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ancestorsOf, buildTree, EMPTY_DOC, threadComments } from '../src/utils/pageTree.js'
+import {
+  ancestorsOf,
+  buildTree,
+  descendantIds,
+  dropTarget,
+  EMPTY_DOC,
+  parentOptions,
+  stepTarget,
+  threadComments,
+} from '../src/utils/pageTree.js'
 
 const pages = [
   { boardPageId: 'a', parentBoardPageId: null },
@@ -41,4 +50,44 @@ test('답글은 원 댓글 바로 뒤에 온다', () => {
 
 test('빈 본문은 Tiptap 문서다', () => {
   assert.equal(JSON.parse(EMPTY_DOC).type, 'doc')
+})
+
+// a, b, c 가 최상위이고 a 아래에 a1, a1 아래에 a2
+const moving = [
+  { boardPageId: 'a', parentBoardPageId: null, title: 'a' },
+  { boardPageId: 'a1', parentBoardPageId: 'a', title: 'a1' },
+  { boardPageId: 'b', parentBoardPageId: null, title: 'b' },
+  { boardPageId: 'a2', parentBoardPageId: 'a1', title: 'a2' },
+  { boardPageId: 'c', parentBoardPageId: null, title: 'c' },
+]
+const at = (parentBoardPageId, beforeBoardPageId) => ({ parentBoardPageId, beforeBoardPageId })
+
+test('놓은 자리에 따라 앞, 뒤, 안쪽 위치가 된다', () => {
+  assert.deepEqual(dropTarget(moving, 'c', 'a', 'before'), at(null, 'a'))
+  assert.deepEqual(dropTarget(moving, 'c', 'a', 'after'), at(null, 'b'))
+  assert.deepEqual(dropTarget(moving, 'a', 'c', 'after'), at(null, null))
+  assert.deepEqual(dropTarget(moving, 'c', 'b', 'inside'), at('b', null))
+  assert.deepEqual(dropTarget(moving, 'a2', 'b', 'before'), at(null, 'b'))
+})
+
+test('자기 자신과 하위 페이지에는 놓을 수 없다', () => {
+  assert.equal(dropTarget(moving, 'a', 'a', 'inside'), null)
+  assert.equal(dropTarget(moving, 'a', 'a2', 'inside'), null)
+  assert.equal(dropTarget(moving, 'a', 'a1', 'before'), null)
+  assert.deepEqual([...descendantIds(moving, 'a')], ['a1', 'a2'])
+})
+
+test('위로·아래로는 같은 층에서 한 칸 옮기고 끝에서는 null 이다', () => {
+  assert.deepEqual(stepTarget(moving, 'b', -1), at(null, 'a'))
+  assert.deepEqual(stepTarget(moving, 'b', 1), at(null, null))
+  assert.deepEqual(stepTarget(moving, 'a', 1), at(null, 'c'))
+  assert.equal(stepTarget(moving, 'a', -1), null)
+  assert.equal(stepTarget(moving, 'a1', 1), null)
+})
+
+test('상위로 고를 수 있는 목록에는 자기와 하위 페이지가 없다', () => {
+  assert.deepEqual(
+    parentOptions(moving, 'a1').map((item) => `${item.boardPageId}:${item.depth}`),
+    ['a:0', 'b:0', 'c:0'],
+  )
 })
