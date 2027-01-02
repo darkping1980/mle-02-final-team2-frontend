@@ -7,6 +7,9 @@ import { EditorContent, useEditor } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import { TableKit } from '@tiptap/extension-table'
 import AttachImage from './attachImage'
+import ColorPicker from './ColorPicker.vue'
+import { colorExtensions } from './textColor'
+import { BACKGROUND_COLORS, TEXT_COLORS } from '@/utils/color'
 import { isFileOnly } from '@/utils/pageContent'
 
 const props = defineProps({
@@ -51,6 +54,7 @@ const editor = useEditor({
     // 넓은 표는 감싼 상자 안에서 가로로 스크롤한다.
     TableKit.configure({ table: { resizable: false, renderWrapper: true } }),
     AttachImage,
+    ...colorExtensions,
   ],
   editorProps: {
     handleDOMEvents: {
@@ -107,6 +111,22 @@ const apply = (command) => command(editor.value.chain().focus()).run()
         >
           {{ label }}
         </button>
+      </div>
+      <div class="group">
+        <ColorPicker
+          label="글자색"
+          :colors="TEXT_COLORS"
+          :current="editor.getAttributes('textStyle').color"
+          @pick="(color) => apply((c) => c.setColor(color))"
+          @clear="apply((c) => c.unsetColor())"
+        />
+        <ColorPicker
+          label="배경색"
+          :colors="BACKGROUND_COLORS"
+          :current="editor.getAttributes('textStyle').backgroundColor"
+          @pick="(color) => apply((c) => c.setBackgroundColor(color))"
+          @clear="apply((c) => c.unsetBackgroundColor())"
+        />
       </div>
       <div class="group">
         <button v-if="!editor.isActive('table')" type="button" @click="apply(insertTable)">
