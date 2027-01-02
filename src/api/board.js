@@ -45,3 +45,25 @@ export const createComment = (boardId, pageId, body) =>
 
 export const deleteComment = (boardId, pageId, commentNo) =>
   requestClient.delete(`${page(boardId, pageId)}/comments/${commentNo}`)
+
+const attachments = (boardId, pageId) => `${page(boardId, pageId)}/attachments`
+
+export const getAttachments = (boardId, pageId) => requestClient.get(attachments(boardId, pageId))
+
+/** 파일 바이트를 그대로 보낸다. 이름은 접속 로그에 남지 않게 헤더로 보낸다. */
+export const uploadAttachment = (boardId, pageId, file) =>
+  requestClient.post(
+    attachments(boardId, pageId),
+    new Blob([file], { type: 'application/octet-stream' }),
+    { headers: { 'X-File-Name': encodeURIComponent(file.name) } },
+  )
+
+export const deleteAttachment = (boardId, pageId, attachNo) =>
+  requestClient.delete(`${attachments(boardId, pageId)}/${attachNo}`)
+
+/** 첨부 내용(Blob). path 는 attachPath 로 만든 값. 로그인 토큰이 필요해 주소를 바로 열 수 없다. */
+export async function getAttachmentBlob(path) {
+  const response = await requestClient.raw.get(path)
+  if (!response.ok) throw new Error('파일을 받지 못했습니다.')
+  return response.blob()
+}
